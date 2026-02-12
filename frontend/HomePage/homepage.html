@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMS | Inventory Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="homepage.css">
+    <link rel="icon" type="image/x-icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
+</head>
+
+<body>
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-brand-frame">
+            <div class="sza-globe-logo big">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+                <span class="logo-text-center">SZA</span>
+            </div>
+            <div class="loader-text">SZA GLOBAL</div>
+        </div>
+    </div>
+
+    <!-- Warehouse Background -->
+    <div class="hero-background" id="background"></div>
+    <div class="dark-overlay"></div>
+
+    <!-- Main Hero Section -->
+    <main class="hero-container">
+        <div class="hero-content">
+            <!-- IMS Logo removed as requested -->
+
+            <h1 class="hero-title">
+                <span class="title-line">Inventory Management</span>
+                <span class="title-line">System</span>
+            </h1>
+
+            <p class="hero-subtitle">
+                A role-based system for managing inventory, tracking stock, and generating bills with user-specific
+                permissions.
+            </p>
+
+            <!-- Role-Based System Explanation -->
+            <div class="system-explanation">
+                <div class="role-card">
+                    <div class="role-icon">👔</div>
+                    <h3>HR / Admin Role</h3>
+                    <ul class="role-features">
+                        <li>Add & manage products</li>
+                        <li>Control stock levels</li>
+                        <li>Create system users</li>
+                        <li>Full system access</li>
+                    </ul>
+                </div>
+
+                <div class="system-divider">
+                    <div class="divider-line"></div>
+                    <div class="divider-icon">⚙️</div>
+                    <div class="divider-line"></div>
+                </div>
+
+                <div class="role-card">
+                    <div class="role-icon">🧾</div>
+                    <h3>Billing User Role</h3>
+                    <ul class="role-features">
+                        <li>Generate bills & invoices</li>
+                        <li>View sales records</li>
+                        <li>Print transaction slips</li>
+                        <li>Limited access only</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="hero-actions">
+                <a href="../Signup/signup.html" class="cta-button primary-btn">
+                    <span class="button-text">Get Started</span>
+                </a>
+                <a href="#" class="cta-button secondary-btn">
+                    <span class="button-text">View Features</span>
+                </a>
+            </div>
+
+            <!-- Login Link -->
+            <div class="login-prompt">
+                Already have an account? <a href="../Login/login.html">Login here</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Professional Footer -->
+    <footer class="professional-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3 class="footer-heading">About IMS</h3>
+                <p class="footer-description">
+                    An academic project demonstrating a role-based inventory management system.
+                    Built for managing stock, billing, and user access with clear permission levels.
+                </p>
+                <div class="academic-badge">
+                    Academic Project • Computer Science Department
+                </div>
+            </div>
+
+            <div class="footer-section">
+                <h4 class="footer-subheading">System Modules</h4>
+                <ul class="module-list">
+                    <li>📦 Inventory Management</li>
+                    <li>👥 User Role System</li>
+                    <li>🧾 Billing & Invoicing</li>
+                    <li>📊 Sales Reporting</li>
+                    <li>🔐 Access Control</li>
+                    <li>📈 Stock Analytics</li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4 class="footer-subheading">Technical Stack</h4>
+                <p class="tech-info">
+                    <span class="tech-item">Frontend: HTML , CSS , JavaScript</span>
+                    <span class="tech-item">Backend: PHP</span>
+                    <span class="tech-item">Database: MySQL</span>
+                    <span class="tech-item">Security: Role-Based Access</span>
+                </p>
+                <div class="project-status">
+                    🚀 Project Status: Active Development
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="copyright">
+                © 2025 Inventory Management System | Academic Project | All rights reserved
+            </div>
+            <div class="footer-links">
+                <a href="#">Documentation</a>
+                <a href="#">Source Code</a>
+                <a href="#">Report Issue</a>
+                <a href="#">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="homepage.js"></script>
+    <script>
+        // Fail-safe Loader Removal
+        window.addEventListener('load', function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader) {
+                setTimeout(function () {
+                    loader.classList.add('fade-out');
+                    setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+                }, 500);
+            }
+        });
+        // Backup
+        setTimeout(function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader && !loader.classList.contains('fade-out')) {
+                loader.classList.add('fade-out');
+                setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+            }
+        }, 3000);
+    </script>
+</body>
+
+</html>

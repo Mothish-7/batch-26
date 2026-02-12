@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suppliers Management - Inventory Management System</title>
+    <link rel="stylesheet" href="../Dashboard/dashboard.css">
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="suppliers.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Sidebar Loading Styles */
+        .sidebar-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background: #1a202c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e2e8f0;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #2d3748;
+            border-top: 3px solid #4299e1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-brand-frame">
+            <div class="sza-globe-logo big">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+                <span class="logo-text-center">SZA</span>
+            </div>
+            <div class="loader-text">SZA GLOBAL</div>
+        </div>
+    </div>
+
+    <!-- Sidebar Loading Placeholder -->
+    <div class="sidebar-loading" id="sidebarLoading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="page-header-suppliers">
+            <div class="header-content">
+                <div class="title-section">
+                    <h1>Suppliers Management</h1>
+                    <p class="subtitle">Manage your supplier relationships</p>
+                </div>
+                <button class="btn-add-supplier" id="openAddSupplierModal">
+                    <i class="fas fa-plus"></i> Add Supplier
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Section -->
+        <section class="suppliers-stats">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">Total Suppliers</span>
+                    <span class="stat-value" id="totalSuppliers">0</span>
+                </div>
+                <div class="stat-icon blue">
+                    <i class="fas fa-box"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">Active Suppliers</span>
+                    <span class="stat-value" id="activeSuppliers">0</span>
+                </div>
+                <div class="stat-icon green">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">Avg. Rating</span>
+                    <span class="stat-value" id="avgRating">0.0</span>
+                </div>
+                <div class="stat-icon yellow">
+                    <i class="fas fa-star"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">Products Supplied</span>
+                    <span class="stat-value" id="totalProductsSupplied">0</span>
+                </div>
+                <div class="stat-icon purple">
+                    <i class="fas fa-cubes"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <div class="search-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" id="supplierSearch" placeholder="Search suppliers by name, contact, or location...">
+            </div>
+        </section>
+
+        <!-- Suppliers Grid -->
+        <section class="suppliers-grid" id="suppliersGrid">
+            <!-- Supplier cards will be injected here -->
+            <div class="grid-loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading suppliers...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add/Edit Supplier Modal -->
+    <div class="modal-overlay" id="supplierModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Supplier</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <form id="supplierForm">
+                <input type="hidden" id="supplierId">
+
+                <div class="form-section-title">Company Information</div>
+                <div class="form-group full-width">
+                    <label for="companyName">Company Name *</label>
+                    <input type="text" id="companyName" placeholder="Enter company name" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contactPerson">Contact Person *</label>
+                        <input type="text" id="contactPerson" placeholder="Enter contact person name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Status *</label>
+                        <select id="status" required>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section-title">Contact Information</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" placeholder="supplier@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone *</label>
+                        <input type="tel" id="phone" placeholder="+1 (555) 123-4567" required>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="location">Location *</label>
+                    <input type="text" id="location" placeholder="City, Country" required>
+                </div>
+
+                <div class="form-section-title">Additional Information</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productsSupplied">Products Supplied</label>
+                        <input type="number" id="productsSupplied" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierRating">Rating (1-5)</label>
+                        <input type="number" id="supplierRating" value="5" min="1" max="5" step="0.1">
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" id="cancelModal">Cancel</button>
+                    <button type="submit" class="btn-submit" id="submitSupplier">Add Supplier</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <!-- Scripts -->
+    <script>
+        // Sidebar Loading Logic
+        async function loadSidebar() {
+            try {
+                const response = await fetch('../Shared/sidebar.html');
+                if (!response.ok) throw new Error('Failed to load sidebar');
+                const sidebarHTML = await response.text();
+                const sidebarElement = document.createElement('div');
+                sidebarElement.innerHTML = sidebarHTML;
+                document.body.insertBefore(sidebarElement.firstElementChild, document.body.firstChild);
+
+                const loadingElement = document.getElementById('sidebarLoading');
+                if (loadingElement) loadingElement.style.display = 'none';
+
+                const sidebarScript = document.createElement('script');
+                sidebarScript.src = '../Shared/sidebar.js';
+                sidebarScript.onload = () => {
+                    if (window.adminSidebar) window.adminSidebar.setActivePage('suppliers.html');
+                };
+                document.body.appendChild(sidebarScript);
+            } catch (error) {
+                console.error('Error loading sidebar:', error);
+                document.getElementById('sidebarLoading').style.display = 'none';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', loadSidebar);
+
+        // Fail-safe Loader Removal
+        window.addEventListener('load', function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader) {
+                setTimeout(function () {
+                    loader.classList.add('fade-out');
+                    setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+                }, 500);
+            }
+        });
+        // Backup
+        setTimeout(function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader && !loader.classList.contains('fade-out')) {
+                loader.classList.add('fade-out');
+                setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+            }
+        }, 3000);
+    </script>
+    <script src="suppliers.js"></script>    <!-- Global Settings Loader (Must be first) -->`r`n    <script src="../Shared/global-settings.js?v=2.0"></script>`r`n</body>
+
+</html>

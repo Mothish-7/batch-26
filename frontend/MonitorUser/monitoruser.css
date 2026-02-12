@@ -1,0 +1,337 @@
+/* Monitor Users Styles */
+:root {
+    --primary: #4a90e2;
+    --primary-dark: #357abd;
+    --secondary: #6c757d;
+    --success: #28a745;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --light: #f8f9fa;
+    --dark: #343a40;
+    --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.monitor-container {
+    padding: 30px;
+    animation: fadeIn 0.5s ease-out;
+}
+
+.main-content {
+    margin-left: 250px;
+    padding-top: 20px;
+    transition: margin-left 0.3s ease;
+    min-height: 100vh;
+}
+
+/* Header Refinement */
+.monitor-top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 30px;
+    background: white;
+    margin: -20px -30px 30px -30px;
+    border-bottom: 1px solid #edf2f7;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.header-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #4a5568;
+    font-weight: 500;
+}
+
+.header-breadcrumb i {
+    color: #4a90e2;
+}
+
+.header-breadcrumb .separator {
+    font-size: 0.8rem;
+    color: #cbd5e0;
+}
+
+.header-breadcrumb .current-page {
+    color: #2d3748;
+    font-weight: 700;
+}
+
+.user-profile-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.profile-info {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+}
+
+.p-name {
+    font-weight: 700;
+    color: #2d3748;
+    font-size: 0.95rem;
+}
+
+.p-role {
+    font-size: 0.75rem;
+    color: #a0aec0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+@media (max-width: 1024px) {
+    .main-content {
+        margin-left: 0;
+        padding-top: 80px;
+    }
+
+    .monitor-top-header {
+        display: none;
+        /* Hide on mobile to favor sidebar toggle */
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Header Section */
+.monitor-header {
+    background: var(--bg-gradient);
+    padding: 40px;
+    border-radius: 20px;
+    color: white;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--card-shadow);
+}
+
+.header-title h1 {
+    font-size: 2.2rem;
+    margin: 0;
+    font-weight: 700;
+}
+
+.header-title p {
+    margin: 10px 0 0;
+    opacity: 0.9;
+    font-size: 1.1rem;
+}
+
+/* Stats Row */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 25px;
+    margin-bottom: 35px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.icon-blue {
+    background: rgba(74, 144, 226, 0.1);
+    color: #4a90e2;
+}
+
+.icon-green {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+}
+
+.icon-purple {
+    background: rgba(118, 75, 162, 0.1);
+    color: #764ba2;
+}
+
+.stat-info h3 {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #718096;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-info .value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+/* Table Card */
+.monitor-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+}
+
+.card-header {
+    padding: 25px 30px;
+    border-bottom: 1px solid #edf2f7;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-header h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    color: #2d3748;
+}
+
+/* Filters */
+.monitor-filters {
+    display: flex;
+    gap: 15px;
+}
+
+.filter-select {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background-color: #f7fafc;
+    color: #4a5568;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    outline: none;
+}
+
+.filter-select:focus {
+    border-color: var(--primary);
+    background-color: white;
+}
+
+/* Table Styles */
+.table-responsive {
+    overflow-x: auto;
+}
+
+.monitor-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.monitor-table th {
+    background: #f8fafc;
+    padding: 18px 25px;
+    text-align: left;
+    font-weight: 600;
+    color: #718096;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    border-bottom: 2px solid #edf2f7;
+}
+
+.monitor-table td {
+    padding: 18px 25px;
+    border-bottom: 1px solid #edf2f7;
+    font-size: 0.95rem;
+    color: #4a5568;
+}
+
+.monitor-table tr:hover {
+    background-color: #fcfcfc;
+}
+
+/* User Info Cell */
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: #4a5568;
+}
+
+/* Role Badges */
+.badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.badge-admin {
+    background: rgba(74, 144, 226, 0.1);
+    color: #4a90e2;
+}
+
+.badge-user {
+    background: rgba(160, 174, 192, 0.1);
+    color: #718096;
+}
+
+/* Revenue Value */
+.revenue-value {
+    font-weight: 700;
+    color: #28a745;
+}
+
+/* Empty State */
+.empty-state {
+    padding: 60px;
+    text-align: center;
+    color: #a0aec0;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 20px;
+}
+
+/* Notification Header CSS Fix (In case it's missing) */
+.notification-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+}

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Activity - Inventory Management System</title>
+    <link rel="stylesheet" href="../Dashboard/dashboard.css">
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="activity.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Specific overrides for Activity Page if needed */
+        .activity-page-container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #edf2f7;
+            min-height: 500px;
+        }
+
+        /* Ensure specific classes match Dashboard CSS exactly */
+        .full-activity-list {
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .no-activity-placeholder {
+            text-align: center;
+            padding: 50px;
+            color: #a0aec0;
+        }
+
+        .no-activity-placeholder i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #cbd5e0;
+        }
+
+        /* Sidebar Loading */
+        .sidebar-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background: #1a202c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e2e8f0;
+            z-index: 1000;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-brand-frame">
+            <div class="sza-globe-logo big">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+                <span class="logo-text-center">SZA</span>
+            </div>
+            <div class="loader-text">SZA GLOBAL</div>
+        </div>
+    </div>
+
+    <!-- Sidebar Loading Placeholder -->
+    <div class="sidebar-loading" id="sidebarLoading">
+        <i class="fas fa-spinner fa-spin fa-2x"></i>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Page Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1><i class="fas fa-history" style="margin-right: 15px; color: #4299e1;"></i> Activity Log</h1>
+                <p style="color: #718096; margin-top: 5px;">View the complete history of all inventory actions</p>
+            </div>
+
+            <div class="header-right">
+                <button class="btn btn-secondary" onclick="window.location.href='../Dashboard/dashboard.html'">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </button>
+                <div class="admin-profile">
+                    <span id="adminNameDisplay">Administrator</span>
+                    <i class="fas fa-user-circle"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Activity List Container -->
+        <div class="activity-page-container">
+            <div class="section-header">
+                <h2 class="section-title">All Activities</h2>
+                <div class="header-right-actions">
+                    <button class="btn btn-small btn-outline"
+                        onclick="window.location.href='../Dashboard/dashboard.html'">
+                        <i class="fas fa-compress-arrows-alt"></i> View Less
+                    </button>
+                </div>
+            </div>
+
+            <div id="fullActivityList" class="full-activity-list activity-list">
+                <!-- Javascript will populate this with the timeline -->
+                <div class="no-activity-placeholder">
+                    <i class="fas fa-stream"></i>
+                    <p>Loading activity history...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="activity.js"></script>
+    <script>
+        // Inline Sidebar Loader (Reuse logic from other pages)
+        async function loadSidebar() {
+            try {
+                const response = await fetch('../Shared/sidebar.html');
+                if (!response.ok) throw new Error('Failed to load sidebar');
+                const sidebarHTML = await response.text();
+                const sidebarElement = document.createElement('div');
+                sidebarElement.innerHTML = sidebarHTML;
+                document.body.insertBefore(sidebarElement.firstElementChild, document.body.firstChild);
+
+                document.getElementById('sidebarLoading').style.display = 'none';
+
+                const sidebarScript = document.createElement('script');
+                sidebarScript.src = '../Shared/sidebar.js';
+                document.body.appendChild(sidebarScript);
+            } catch (error) {
+                console.error('Error loading sidebar:', error);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', loadSidebar);
+
+        // Fail-safe Loader Removal
+        window.addEventListener('load', function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader) {
+                setTimeout(function () {
+                    loader.classList.add('fade-out');
+                    setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+                }, 500);
+            }
+        });
+        // Backup
+        setTimeout(function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader && !loader.classList.contains('fade-out')) {
+                loader.classList.add('fade-out');
+                setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+            }
+        }, 3000);
+    </script>
+</body>
+
+</html>

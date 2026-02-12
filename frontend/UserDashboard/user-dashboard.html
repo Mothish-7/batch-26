@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Dashboard - SZA GLOBAL</title>
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="user-dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- QR/Barcode Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+
+<body class="light-theme">
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-brand-frame">
+            <div class="sza-globe-logo big">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+                <span class="logo-text-center">SZA</span>
+            </div>
+            <div class="loader-text">SZA GLOBAL</div>
+        </div>
+    </div>
+
+    <!-- Sidebar Loading Placeholder (Managed by JS) -->
+    <div id="sidebarPlaceholder"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Navigation -->
+        <header class="dashboard-header">
+            <div class="welcome-section">
+                <h1 id="greeting">Good Morning, Guest</h1>
+                <p>Welcome to your billing session</p>
+            </div>
+            <div class="session-info">
+                <div class="info-item">
+                    <i class="far fa-calendar"></i>
+                    <span id="currentDate">11 Jan 2026</span>
+                </div>
+                <div class="user-profile-mini">
+                    <span id="userNameDisplay">Billing Staff</span>
+                    <div class="user-avatar" id="userAvatar">B</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Views Container -->
+        <div id="viewContainer">
+            <!-- Dashboard View -->
+            <section id="dashboardView" class="view-section active">
+                <div class="stats-grid">
+                    <div class="stat-card sale">
+                        <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                        <div class="stat-details">
+                            <h3>Today's Total Sales</h3>
+                            <span class="value" id="todaySalesAmount">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="stat-card bills">
+                        <div class="stat-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                        <div class="stat-details">
+                            <h3>Bills Generated</h3>
+                            <span class="value" id="todayBillsCount">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card items">
+                        <div class="stat-icon"><i class="fas fa-boxes"></i></div>
+                        <div class="stat-details">
+                            <h3>Total Items Sold</h3>
+                            <span class="value" id="todayItemsCount">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card pending">
+                        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                        <div class="stat-details">
+                            <h3>Pending Payments</h3>
+                            <span class="value" id="pendingPaymentsAmount">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <h2>Quick Actions</h2>
+                    <div class="action-buttons">
+                        <button class="action-btn primary" onclick="switchView('createBill')">
+                            <i class="fas fa-plus"></i> Create New Bill
+                        </button>
+                        <button class="action-btn secondary" onclick="switchView('history')">
+                            <i class="fas fa-history"></i> Recent Transactions
+                        </button>
+                    </div>
+                </div>
+
+                <div class="recent-transactions-dashboard">
+                    <div class="section-header">
+                        <h2>Recent Transactions</h2>
+                        <button class="view-all-link" onclick="switchView('history')">View All</button>
+                    </div>
+                    <div class="table-card">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Customer</th>
+                                    <th>Phone</th>
+                                    <th>Total</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardRecentTable">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Create Bill View -->
+            <section id="createBillView" class="view-section">
+                <div class="billing-container">
+                    <div class="billing-form-card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-plus-circle"></i> New Invoice</h2>
+                            <span class="invoice-num" id="invoiceNumber">#INV-0000</span>
+                        </div>
+                        <form id="billingForm">
+                            <div class="form-section">
+                                <label>Customer Details</label>
+                                <div class="form-row">
+                                    <div class="form-group flex-2">
+                                        <input type="text" id="customerName" placeholder="Customer Name" required>
+                                    </div>
+                                    <div class="form-group flex-1">
+                                        <input type="tel" id="customerPhone" placeholder="Phone Number">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-section">
+                                <div class="section-header">
+                                    <label>Add Products</label>
+                                    <div class="product-actions">
+                                        <button type="button" class="btn-scan" id="startScanBtn">
+                                            <i class="fas fa-barcode"></i> Scan
+                                        </button>
+                                        <button type="button" class="btn-add-item" id="addItemBtn">
+                                            <i class="fas fa-plus"></i> Add Line
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="items-table-header">
+                                    <div class="col-prod">Product</div>
+                                    <div class="col-qty">Qty</div>
+                                    <div class="col-price">Price</div>
+                                    <div class="col-total">Total</div>
+                                    <div class="col-action"></div>
+                                </div>
+                                <div class="bill-items-container" id="billItemsContainer">
+                                    <!-- Dynamic Rows -->
+                                </div>
+                            </div>
+
+                            <div class="billing-footer">
+                                <div class="payment-method">
+                                    <label>Payment Method</label>
+                                    <div class="method-options">
+                                        <label class="radio-opt">
+                                            <input type="radio" name="paymentMethod" value="Cash" checked>
+                                            <span class="radio-custom"><i class="fas fa-money-bill-wave"></i>
+                                                Cash</span>
+                                        </label>
+                                        <label class="radio-opt">
+                                            <input type="radio" name="paymentMethod" value="UPI">
+                                            <span class="radio-custom"><i class="fas fa-mobile-alt"></i>
+                                                UPI/Scanner</span>
+                                        </label>
+                                        <label class="radio-opt">
+                                            <input type="radio" name="paymentMethod" value="Card">
+                                            <span class="radio-custom"><i class="fas fa-credit-card"></i> Card</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="summary-box">
+                                    <div class="summary-line">
+                                        <span>Subtotal</span>
+                                        <span id="billSubtotal">$0.00</span>
+                                    </div>
+                                    <div class="summary-line">
+                                        <span>Discount (%)</span>
+                                        <input type="number" id="billDiscount" value="0" min="0" max="100">
+                                    </div>
+                                    <div class="summary-line">
+                                        <span>Tax (18% GST)</span>
+                                        <span id="billTax">$0.00</span>
+                                    </div>
+                                    <div class="summary-line grand-total">
+                                        <span>Grand Total</span>
+                                        <span id="billGrandTotal">$0.00</span>
+                                    </div>
+                                    <button type="submit" class="btn-generate">
+                                        <i class="fas fa-print"></i> Generate & Print Invoice
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Billing History View -->
+            <section id="historyView" class="view-section">
+                <div class="history-container">
+                    <div class="card-header">
+                        <h2><i class="fas fa-history"></i> Billing History</h2>
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="historySearch" placeholder="Search by Invoice # or Customer...">
+                        </div>
+                    </div>
+                    <div class="table-card">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Date</th>
+                                    <th>Customer</th>
+                                    <th>Phone</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Method</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <!-- Generated bills -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Scanner Modal -->
+    <div id="scannerModal" class="modal-overlay">
+        <div class="modal-content scanner-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-barcode"></i> Product Scanner</h2>
+                <button type="button" class="close-modal" id="closeScannerBtn">&times;</button>
+            </div>
+            <div class="scanner-body">
+                <div id="reader"></div>
+                <div class="scan-feedback"></div>
+                <p class="scanner-hint">Position the barcode within the frame to scan</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <!-- Print Area -->
+    <div id="print-receipt-area"></div>
+
+    <script src="user-dashboard.js"></script>
+    <script>
+        // Fail-safe Loader Removal
+        window.addEventListener('load', function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader) {
+                setTimeout(function () {
+                    loader.classList.add('fade-out');
+                    setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+                }, 500);
+            }
+        });
+        // Backup
+        setTimeout(function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader && !loader.classList.contains('fade-out')) {
+                loader.classList.add('fade-out');
+                setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+            }
+        }, 3000);
+    </script>
+    <script src="../Shared/global-settings.js?v=2.0"></script>
+</body>
+
+</html>

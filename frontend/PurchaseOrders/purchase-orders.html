@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Orders - Inventory Management System</title>
+    <link rel="stylesheet" href="../Dashboard/dashboard.css">
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="purchase-orders.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Sidebar Loading Styles */
+        .sidebar-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background: #1a202c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e2e8f0;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #2d3748;
+            border-top: 3px solid #4299e1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-brand-frame">
+            <div class="sza-globe-logo big">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+                <span class="logo-text-center">SZA</span>
+            </div>
+            <div class="loader-text">SZA GLOBAL</div>
+        </div>
+    </div>
+
+    <!-- Sidebar Loading Placeholder -->
+    <div class="sidebar-loading" id="sidebarLoading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="page-header-po">
+            <div class="header-content">
+                <div class="title-section">
+                    <div class="header-nav">
+                        <a href="../Dashboard/dashboard.html" class="btn-back">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </a>
+                    </div>
+                    <h1>Purchase Orders</h1>
+                    <p class="subtitle">Order products from suppliers to restock inventory</p>
+                </div>
+                <button class="btn-create-po" id="openCreatePOModal">
+                    <i class="fas fa-plus"></i> Create Purchase Order
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Section -->
+        <section class="po-stats">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">Total Purchase Orders</span>
+                    <span class="stat-value" id="totalPOs">0</span>
+                </div>
+                <div class="stat-icon blue">
+                    <i class="fas fa-file-invoice"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">Completed Orders</span>
+                    <span class="stat-value" id="completedPOs">0</span>
+                </div>
+                <div class="stat-icon green">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">Pending Orders</span>
+                    <span class="stat-value" id="pendingPOs">0</span>
+                </div>
+                <div class="stat-icon orange">
+                    <i class="fas fa-clock"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">Total Purchase Amount</span>
+                    <span class="stat-value" id="totalPOAmount">$0.00</span>
+                </div>
+                <div class="stat-icon purple">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <div class="search-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" id="poSearch" placeholder="Search by order number or supplier...">
+            </div>
+        </section>
+
+        <!-- PO List Table -->
+        <section class="po-list-section">
+            <div class="table-container">
+                <table class="po-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Number of Items</th>
+                            <th>Total Amount</th>
+                            <th>Order Date</th>
+                            <th>Expected Delivery Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="poTableBody">
+                        <!-- PO rows will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Create Purchase Order Modal -->
+    <div class="modal-overlay" id="poModal">
+        <div class="modal-wrapper">
+            <button class="close-modal" id="closeModal">&times;</button>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Create Purchase Order</h2>
+                </div>
+                <form id="poForm">
+                    <div class="form-section-title">Order Details</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="supplierSelect">Supplier *</label>
+                            <select id="supplierSelect" required>
+                                <option value="">Select a supplier</option>
+                            </select>
+                            <small>Only active suppliers are shown</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="deliveryDate">Expected Delivery Date *</label>
+                            <input type="date" id="deliveryDate" required>
+                        </div>
+                    </div>
+
+                    <div class="order-items-header">
+                        <div class="form-section-title">Order Items</div>
+                        <button type="button" class="btn-add-item" id="addItemRow">
+                            <i class="fas fa-plus"></i> Add Item
+                        </button>
+                    </div>
+
+                    <div class="items-container" id="itemsContainer">
+                        <!-- Item rows will be injected here -->
+                    </div>
+
+                    <div class="order-summary">
+                        <div class="summary-item">
+                            <span>Total Items</span>
+                            <span id="summaryTotalItems">0</span>
+                        </div>
+                        <div class="summary-item total">
+                            <span>Total Amount</span>
+                            <span id="summaryTotalAmount">$0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn-cancel" id="cancelModal">Cancel</button>
+                        <button type="submit" class="btn-submit" id="submitPO">Create Purchase Order</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Notification -->
+        <div class="notification" id="notification"></div>
+
+        <!-- Scripts -->
+        <script>
+            async function loadSidebar() {
+                try {
+                    const response = await fetch('../Shared/sidebar.html');
+                    const sidebarHTML = await response.text();
+                    const sidebarElement = document.createElement('div');
+                    sidebarElement.innerHTML = sidebarHTML;
+                    document.body.insertBefore(sidebarElement.firstElementChild, document.body.firstChild);
+                    document.getElementById('sidebarLoading').style.display = 'none';
+
+                    const sidebarScript = document.createElement('script');
+                    sidebarScript.src = '../Shared/sidebar.js';
+                    sidebarScript.onload = () => {
+                        if (window.adminSidebar) window.adminSidebar.setActivePage('purchase-orders.html');
+                    };
+                    document.body.appendChild(sidebarScript);
+                } catch (error) {
+                    console.error('Error loading sidebar:', error);
+                    document.getElementById('sidebarLoading').style.display = 'none';
+                }
+            }
+            document.addEventListener('DOMContentLoaded', function () {
+                loadSidebar();
+            });
+
+            // Fail-safe Loader Removal
+            window.addEventListener('load', function () {
+                var loader = document.getElementById('pageLoader');
+                if (loader) {
+                    setTimeout(function () {
+                        loader.classList.add('fade-out');
+                        setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+                    }, 500);
+                }
+            });
+            // Backup
+            setTimeout(function () {
+                var loader = document.getElementById('pageLoader');
+                if (loader && !loader.classList.contains('fade-out')) {
+                    loader.classList.add('fade-out');
+                    setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+                }
+            }, 3000);
+        </script>
+        <script src="purchase-orders.js"></script> <!-- Global Settings Loader (Must be first) -->`r`n
+        <script src="../Shared/global-settings.js?v=2.0"></script>`r`n
+</body>
+
+</html>

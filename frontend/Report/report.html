@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Sales Report - Inventory Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../Dashboard/dashboard.css">
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="report.css">
+    <style>
+        .sidebar-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background: #1a202c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e2e8f0;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #2d3748;
+            border-top: 3px solid #4299e1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-brand-frame">
+            <div class="sza-globe-logo big">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+                <span class="logo-text-center">SZA</span>
+            </div>
+            <div class="loader-text">SZA GLOBAL</div>
+        </div>
+    </div>
+
+    <!-- Sidebar Loading Placeholder -->
+    <div class="sidebar-loading" id="sidebarLoading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="report-container" id="mainContent">
+        <!-- Page Header -->
+        <header class="report-header">
+            <div class="header-content">
+                <div class="header-title-section">
+                    <h1 class="page-title">
+                        <i class="fas fa-chart-line title-icon"></i>
+                        Weekly Inventory & Sales Report
+                    </h1>
+                    <p class="page-subtitle">Track your stock levels and sales performance</p>
+                </div>
+                <div class="header-date-range">
+                    <div class="date-range-card">
+                        <i class="fas fa-calendar-week date-icon"></i>
+                        <div class="date-range-text">
+                            <span class="date-range-label">This Week</span>
+                            <span class="date-range-value" id="currentWeekRange"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="btn btn-secondary" id="backToDashboardBtn">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </button>
+                <button class="btn btn-primary" id="downloadReportBtn">
+                    <i class="fas fa-download"></i>
+                    Download Report
+                </button>
+            </div>
+        </header>
+
+        <!-- Report Summary Cards -->
+        <section class="summary-section">
+            <h2 class="section-title">Weekly Summary</h2>
+            <div class="summary-grid">
+                <!-- Total Sales -->
+                <div class="summary-card">
+                    <div class="card-icon total-sales">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="card-title">Total Sales</h3>
+                        <div class="card-value">0</div>
+                        <p class="card-hint">
+                            <i class="fas fa-info-circle hint-icon"></i>
+                            Data will appear after billing activity
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Total Revenue -->
+                <div class="summary-card">
+                    <div class="card-icon total-revenue">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="card-title">Total Revenue</h3>
+                        <div class="card-value">â‚¹0.00</div>
+                        <p class="card-hint">
+                            <i class="fas fa-info-circle hint-icon"></i>
+                            Data will appear after billing activity
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Total Orders -->
+                <div class="summary-card">
+                    <div class="card-icon total-orders">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="card-title">Total Orders</h3>
+                        <div class="card-value">0</div>
+                        <p class="card-hint">
+                            <i class="fas fa-info-circle hint-icon"></i>
+                            Data will appear after billing activity
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Average Order Value -->
+                <div class="summary-card">
+                    <div class="card-icon avg-order">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="card-title">Average Order Value</h3>
+                        <div class="card-value">â‚¹0.00</div>
+                        <p class="card-hint">
+                            <i class="fas fa-info-circle hint-icon"></i>
+                            Data will appear after billing activity
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content Grid -->
+        <div class="content-grid">
+            <!-- Weekly Sales Breakdown -->
+            <section class="report-card sales-breakdown">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-calendar-day"></i>
+                        Weekly Sales Breakdown
+                    </h2>
+                    <span class="card-status">No Data</span>
+                </div>
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3 class="empty-title">No Sales Recorded Yet</h3>
+                    <p class="empty-message">
+                        Weekly sales breakdown will appear here when billing data is available.
+                        Connect the billing module to start tracking sales.
+                    </p>
+                    <div class="empty-actions">
+                        <span class="info-badge">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Billing module not connected
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Payment Method Summary -->
+            <section class="report-card payment-methods">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-credit-card"></i>
+                        Payment Method Summary
+                    </h2>
+                    <span class="card-status">No Data</span>
+                </div>
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-money-check-alt"></i>
+                    </div>
+                    <h3 class="empty-title">No Payment Data Available</h3>
+                    <p class="empty-message">
+                        Payment method statistics will be displayed here once transactions are processed.
+                    </p>
+                    <div class="payment-placeholders">
+                        <div class="payment-placeholder">
+                            <div class="placeholder-icon cash">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="placeholder-content">
+                                <span class="placeholder-label">Cash</span>
+                                <span class="placeholder-value">0%</span>
+                            </div>
+                        </div>
+                        <div class="payment-placeholder">
+                            <div class="placeholder-icon card">
+                                <i class="fas fa-credit-card"></i>
+                            </div>
+                            <div class="placeholder-content">
+                                <span class="placeholder-label">Card</span>
+                                <span class="placeholder-value">0%</span>
+                            </div>
+                        </div>
+                        <div class="payment-placeholder">
+                            <div class="placeholder-icon digital">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div class="placeholder-content">
+                                <span class="placeholder-label">Digital</span>
+                                <span class="placeholder-value">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Top Selling Items -->
+            <section class="report-card top-products">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-star"></i>
+                        Top Selling Items
+                    </h2>
+                    <span class="card-status">No Data</span>
+                </div>
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    <h3 class="empty-title">No Sales Data Available</h3>
+                    <p class="empty-message">
+                        Top selling items will be listed here once products are sold through the billing system.
+                    </p>
+                    <div class="placeholder-table">
+                        <div class="table-header">
+                            <div class="header-cell">Product Name</div>
+                            <div class="header-cell">Quantity Sold</div>
+                            <div class="header-cell">Revenue</div>
+                        </div>
+                        <div class="table-placeholder-row">
+                            <div class="placeholder-cell">
+                                <div class="placeholder-line short"></div>
+                            </div>
+                            <div class="placeholder-cell">
+                                <div class="placeholder-line short"></div>
+                            </div>
+                            <div class="placeholder-cell">
+                                <div class="placeholder-line short"></div>
+                            </div>
+                        </div>
+                        <div class="table-placeholder-row">
+                            <div class="placeholder-cell">
+                                <div class="placeholder-line medium"></div>
+                            </div>
+                            <div class="placeholder-cell">
+                                <div class="placeholder-line short"></div>
+                            </div>
+                            <div class="placeholder-cell">
+                                <div class="placeholder-line short"></div>
+                            </div>
+                        </div>
+                        <div class="table-placeholder-row">
+                            <div class="placeholder-cell">
+                                <div class="placeholder-line long"></div>
+                            </div>
+                            <div class="placeholder-cell">
+                                <div class="placeholder-line short"></div>
+                            </div>
+                            <div class="placeholder-cell">
+                                <div class="placeholder-line short"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer Note -->
+            <section class="report-footer-note">
+                <div class="footer-content">
+                    <i class="fas fa-info-circle footer-icon"></i>
+                    <div class="footer-text">
+                        <h4>Report Generation Note</h4>
+                        <p>
+                            This weekly sales report is currently in empty-state mode.
+                            Real-time sales data will populate automatically once the billing module is integrated and
+                            transactions begin.
+                            All values currently display as 0 to indicate no activity has been recorded.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Sidebar Integration Script -->
+    <script>
+        async function loadSidebar() {
+            try {
+                const response = await fetch('../Shared/sidebar.html');
+                if (!response.ok) throw new Error('Failed to load sidebar');
+
+                const sidebarHTML = await response.text();
+                const sidebarElement = document.createElement('div');
+                sidebarElement.innerHTML = sidebarHTML;
+
+                document.body.insertBefore(sidebarElement.firstElementChild, document.body.firstChild);
+
+                const loadingElement = document.getElementById('sidebarLoading');
+                if (loadingElement) loadingElement.style.display = 'none';
+
+                const sidebarScript = document.createElement('script');
+                sidebarScript.src = '../Shared/sidebar.js';
+                sidebarScript.onload = () => {
+                    console.log('Sidebar loaded successfully');
+
+                    if (window.adminSidebar) {
+                        window.adminSidebar.setActivePage('report');
+                    }
+
+                    if (window.innerWidth <= 1024) {
+                        const toggleBtn = document.createElement('button');
+                        toggleBtn.className = 'sidebar-toggle';
+                        toggleBtn.id = 'sidebarToggle';
+                        toggleBtn.innerHTML = '<i class="fas fa-bars"></i>';
+                        toggleBtn.setAttribute('aria-label', 'Toggle sidebar');
+                        document.body.appendChild(toggleBtn);
+                    }
+                };
+                document.body.appendChild(sidebarScript);
+
+            } catch (error) {
+                console.error('Error loading sidebar:', error);
+                createFallbackSidebar();
+            }
+        }
+
+        function createFallbackSidebar() {
+            const loadingElement = document.getElementById('sidebarLoading');
+            if (loadingElement) {
+                loadingElement.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <i class="fas fa-boxes" style="font-size: 24px; color: #4299e1; margin-bottom: 10px;"></i>
+                        <p style="font-size: 14px; color: #a0aec0;">IMS</p>
+                        <button onclick="location.href='dashboard.html'" style="margin-top: 20px; padding: 8px 16px; background: #4299e1; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            Dashboard
+                        </button>
+                    </div>
+                `;
+                loadingElement.style.width = '70px';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadSidebar();
+        });
+
+        // Fail-safe Loader Removal
+        window.addEventListener('load', function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader) {
+                setTimeout(function () {
+                    loader.classList.add('fade-out');
+                    setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+                }, 500);
+            }
+        });
+        // Backup
+        setTimeout(function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader && !loader.classList.contains('fade-out')) {
+                loader.classList.add('fade-out');
+                setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+            }
+        }, 3000);
+    </script>
+    <script src="report.js"></script>    <!-- Global Settings Loader (Must be first) -->`r`n    <script src="../Shared/global-settings.js?v=2.0"></script>`r`n</body>
+
+</html>

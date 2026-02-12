@@ -1,0 +1,124 @@
+<!-- Admin Sidebar Component for Inventory Management System -->
+<aside class="admin-sidebar" id="adminSidebar">
+    <!-- Sidebar Header -->
+    <div class="sidebar-header">
+        <div class="logo-container">
+            <div class="sza-globe-logo">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+                <span class="logo-text-center">SZA</span>
+            </div>
+            <div class="logo-text">
+                <h1 class="system-name" id="sidebarCompanyName">SZA GLOBAL</h1>
+                <p class="system-abbr" id="sidebarSystemAbbr">Management System</p>
+            </div>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+
+    <!-- Admin Info Section -->
+    <div class="admin-info-sidebar">
+        <div class="admin-avatar">
+            <i class="fas fa-user-shield"></i>
+        </div>
+        <div class="admin-details">
+            <p class="admin-role" id="sidebarAdminRole">Administrator</p>
+            <p class="admin-name" id="sidebarAdminName">Admin User</p>
+        </div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="sidebar-nav">
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="../Dashboard/dashboard.html" class="nav-link">
+                    <i class="fas fa-tachometer-alt nav-icon"></i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="../UserDashboard/user-dashboard.html" class="nav-link" id="billingDashboardLink">
+                    <i class="fas fa-file-invoice nav-icon"></i>
+                    <span class="nav-text">Billing Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="../../sms/index.html" class="nav-link" id="smsMarketingLink">
+                    <i class="fas fa-paper-plane nav-icon"></i>
+                    <span class="nav-text">SMS Marketing</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="../WhatsApp/index.html" class="nav-link">
+                    <i class="fab fa-whatsapp nav-icon"></i>
+                    <span class="nav-text">WhatsApp</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="../Inventory/inventory.html" class="nav-link">
+                    <i class="fas fa-boxes nav-icon"></i>
+                    <span class="nav-text">Inventory</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="../AddProduct/addproduct.html" class="nav-link">
+                    <i class="fas fa-plus-circle nav-icon"></i>
+                    <span class="nav-text">Add Product</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="../PurchaseOrders/purchase-orders.html" class="nav-link">
+                    <i class="fas fa-file-invoice nav-icon"></i>
+                    <span class="nav-text">Purchase Orders</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="../Report/report.html" class="nav-link">
+                    <i class="fas fa-chart-bar nav-icon"></i>
+                    <span class="nav-text">Reports</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="../Suppliers/suppliers.html" class="nav-link">
+                    <i class="fas fa-truck nav-icon"></i>
+                    <span class="nav-text">Suppliers</span>
+                </a>
+            </li>
+
+            <li class="nav-item nav-section-divider">
+                <span class="section-label">User Management</span>
+            </li>
+            <li class="nav-item">
+                <a href="../AddUser/adduser.html" class="nav-link">
+                    <i class="fas fa-user-plus nav-icon"></i>
+                    <span class="nav-text">Add User</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="../MonitorUser/monitoruser.html" class="nav-link">
+                    <i class="fas fa-user-check nav-icon"></i>
+                    <span class="nav-text">Monitor Users</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="../Settings/settings.html" class="nav-link">
+                    <i class="fas fa-cog nav-icon"></i>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+
+
+    <!-- Logout Section -->
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+        </button>
+    </div>
+</aside>

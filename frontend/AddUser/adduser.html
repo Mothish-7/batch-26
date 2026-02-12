@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Admin | IMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="../Dashboard/dashboard.css">
+    <link rel="stylesheet" href="adduser.css">
+</head>
+
+<body>
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-brand-frame">
+            <div class="sza-globe-logo big">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+                <span class="logo-text-center">SZA</span>
+            </div>
+            <div class="loader-text">SZA GLOBAL</div>
+        </div>
+    </div>
+
+    <!-- Sidebar Loading Placeholder -->
+    <div class="sidebar-loading" id="sidebarLoading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-content">
+                <div class="title-section">
+                    <h1><i class="fas fa-users-cog"></i> User Management</h1>
+                    <p class="subtitle">Add and manage system users</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="content-container">
+            <!-- Add/Edit User Form -->
+            <section class="user-form-section">
+                <div class="card form-card">
+                    <div class="card-header">
+                        <h3 id="formTitle"><i class="fas fa-user-plus"></i> Add New User</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="userForm">
+                            <input type="hidden" id="userId">
+
+                            <div class="form-group">
+                                <label for="userEmail">Email Address *</label>
+                                <div class="input-icon-wrapper">
+                                    <i class="fas fa-envelope"></i>
+                                    <input type="email" id="userEmail" placeholder="Enter email address" required>
+                                </div>
+                                <span class="error-text" id="emailError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="userPassword">Password *</label>
+                                <div class="input-icon-wrapper">
+                                    <i class="fas fa-lock"></i>
+                                    <input type="password" id="userPassword" placeholder="Enter password" required>
+                                    <button type="button" class="toggle-password" id="togglePasswordBtn"
+                                        onclick="toggleUserPassword()">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Password Strength Meter -->
+                                <div class="password-strength-container" id="passwordStrengthContainer"
+                                    style="display: none;">
+                                    <div class="strength-bars">
+                                        <div class="bar" id="strengthBar1"></div>
+                                        <div class="bar" id="strengthBar2"></div>
+                                        <div class="bar" id="strengthBar3"></div>
+                                    </div>
+                                    <span class="strength-text" id="strengthText">Weak</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="userRole">Role *</label>
+                                <div class="input-icon-wrapper">
+                                    <i class="fas fa-user-tag"></i>
+                                    <select id="userRole" required>
+                                        <option value="user">User (Standard Access)</option>
+                                        <option value="admin">Administrator (Custom Access)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group permissions-section">
+                                <label>Module Access (Feature Permissions)</label>
+                                <div class="permissions-grid">
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="p_dashboard" data-module="dashboard" checked>
+                                        <label for="p_dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</label>
+                                    </div>
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="p_inventory" data-module="inventory" checked>
+                                        <label for="p_inventory"><i class="fas fa-boxes"></i> Inventory</label>
+                                    </div>
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="p_addproduct" data-module="addproduct" checked>
+                                        <label for="p_addproduct"><i class="fas fa-plus-circle"></i> Add Product</label>
+                                    </div>
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="p_reports" data-module="report" checked>
+                                        <label for="p_reports"><i class="fas fa-chart-bar"></i> Reports</label>
+                                    </div>
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="p_usermanagement" data-module="usermanagement"
+                                            checked>
+                                        <label for="p_usermanagement"><i class="fas fa-users-cog"></i> User Mgmt</label>
+                                    </div>
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="p_monitor" data-module="monitoruser" checked>
+                                        <label for="p_monitor"><i class="fas fa-user-check"></i> Monitor</label>
+                                    </div>
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="p_settings" data-module="settings" checked>
+                                        <label for="p_settings"><i class="fas fa-cog"></i> Settings</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn-cancel" id="cancelBtn"
+                                    style="display: none;">Cancel</button>
+                                <button type="submit" class="btn-submit" id="submitBtn">
+                                    <i class="fas fa-save"></i> Save User
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Users List -->
+            <section class="user-list-section">
+                <div class="card list-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list"></i> Existing Users</h3>
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchUser" placeholder="Search users...">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Role</th>
+                                    <th>Date Added</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Success Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationMessage">Action successful!</span>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Sidebar Loading Logic
+        async function loadSidebar() {
+            try {
+                const response = await fetch('../Shared/sidebar.html');
+                if (!response.ok) throw new Error('Failed to load sidebar');
+                const sidebarHTML = await response.text();
+                const sidebarElement = document.createElement('div');
+                sidebarElement.innerHTML = sidebarHTML;
+                document.body.insertBefore(sidebarElement.firstElementChild, document.body.firstChild);
+
+                const loadingElement = document.getElementById('sidebarLoading');
+                if (loadingElement) loadingElement.style.display = 'none';
+
+                const sidebarScript = document.createElement('script');
+                sidebarScript.src = '../Shared/sidebar.js';
+                sidebarScript.onload = () => {
+                    if (window.adminSidebar) window.adminSidebar.setActivePage('adduser.html');
+                };
+                document.body.appendChild(sidebarScript);
+            } catch (error) {
+                console.error('Error loading sidebar:', error);
+                document.getElementById('sidebarLoading').style.display = 'none';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', loadSidebar);
+
+        // Fail-safe Loader Removal
+        window.addEventListener('load', function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader) {
+                setTimeout(function () {
+                    loader.classList.add('fade-out');
+                    setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+                }, 500);
+            }
+        });
+        // Backup
+        setTimeout(function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader && !loader.classList.contains('fade-out')) {
+                loader.classList.add('fade-out');
+                setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+            }
+        }, 3000);
+    </script>
+    <script src="adduser.js"></script>    <!-- Global Settings Loader (Must be first) -->`r`n    <script src="../Shared/global-settings.js?v=2.0"></script>`r`n</body>
+
+</html>

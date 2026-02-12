@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory - Admin | IMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../Dashboard/dashboard.css">
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="inventory.css">
+    <style>
+        .sidebar-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background: #1a202c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e2e8f0;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #2d3748;
+            border-top: 3px solid #4299e1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-brand-frame">
+            <div class="sza-globe-logo big">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+                <span class="logo-text-center">SZA</span>
+            </div>
+            <div class="loader-text">SZA GLOBAL</div>
+        </div>
+    </div>
+
+    <!-- Sidebar Loading Placeholder -->
+    <div class="sidebar-loading" id="sidebarLoading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-content">
+                <div class="title-section">
+                    <h1><i class="fas fa-boxes"></i> Inventory</h1>
+                    <p class="subtitle">Complete product stock overview</p>
+                    <div class="access-badge">
+                        <i class="fas fa-user-shield"></i>
+                        <span>ADMIN ONLY ACCESS</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-back-dashboard" id="backToDashboard">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </button>
+                    <button class="btn-refresh" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Summary Cards -->
+        <section class="summary-cards">
+            <div class="card total-products">
+                <div class="card-icon">
+                    <i class="fas fa-cube"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Total Products</h3>
+                    <div class="card-value" id="totalProducts">0</div>
+                </div>
+            </div>
+
+            <div class="card low-stock">
+                <div class="card-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Low Stock Items</h3>
+                    <div class="card-value" id="lowStockItems">0</div>
+                </div>
+            </div>
+
+            <div class="card out-of-stock">
+                <div class="card-icon">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Out of Stock</h3>
+                    <div class="card-value" id="outOfStockItems">0</div>
+                </div>
+            </div>
+
+            <div class="card total-value">
+                <div class="card-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Inventory Value</h3>
+                    <div class="card-value currency-display" id="inventoryValue">$0</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Inventory Controls -->
+        <section class="inventory-controls">
+            <div class="controls-left">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search products by name, SKU, or category...">
+                </div>
+                <div class="filter-dropdown">
+                    <select id="categoryFilter">
+                        <option value="">All Categories</option>
+                    </select>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="filter-dropdown">
+                    <select id="stockFilter">
+                        <option value="">All Stock Status</option>
+                        <option value="low_stock">Low Stock</option>
+                        <option value="out_of_stock">Out of Stock</option>
+                        <option value="in_stock">In Stock</option>
+                    </select>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+            <div class="controls-right">
+                <button class="btn-add-product" id="addProductBtn">
+                    <i class="fas fa-plus-circle"></i> Add New Product
+                </button>
+                <button class="btn-export" id="exportBtn">
+                    <i class="fas fa-file-export"></i> Export
+                </button>
+            </div>
+        </section>
+
+        <!-- Inventory Table -->
+        <section class="inventory-table-container">
+            <div class="table-header">
+                <h3><i class="fas fa-table"></i> Product Inventory</h3>
+                <div class="table-info">
+                    <span id="tableCount">Showing 0 products</span>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="inventory-table" id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="name">
+                                Product Name
+                                <button class="sort-btn" data-sort="name">
+                                    <i class="fas fa-sort"></i>
+                                </button>
+                            </th>
+                            <th>SKU</th>
+                            <th class="sortable" data-sort="category">
+                                Category
+                                <button class="sort-btn" data-sort="category">
+                                    <i class="fas fa-sort"></i>
+                                </button>
+                            </th>
+                            <th class="sortable" data-sort="price">
+                                <span class="price-header">Price</span>
+                                <button class="sort-btn" data-sort="price">
+                                    <i class="fas fa-sort"></i>
+                                </button>
+                            </th>
+                            <th class="sortable" data-sort="quantity">
+                                Quantity
+                                <button class="sort-btn" data-sort="quantity">
+                                    <i class="fas fa-sort"></i>
+                                </button>
+                            </th>
+                            <th>Min Stock</th>
+                            <th class="sortable" data-sort="status">
+                                Stock Status
+                                <button class="sort-btn" data-sort="status">
+                                    <i class="fas fa-sort"></i>
+                                </button>
+                            </th>
+                            <th>Barcode</th>
+                            <th class="sortable" data-sort="dateAdded">
+                                Last Updated
+                                <button class="sort-btn" data-sort="dateAdded">
+                                    <i class="fas fa-sort"></i>
+                                </button>
+                            </th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <!-- Products loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-footer">
+                <div class="pagination-info">
+                    <span id="paginationInfo">Page 1 of 1</span>
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" id="prevPage" disabled>
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <div class="page-numbers" id="pageNumbers"></div>
+                    <button class="pagination-btn" id="nextPage" disabled>
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Permissions Note -->
+        <div class="admin-permissions-note">
+            <i class="fas fa-info-circle"></i>
+            <div class="note-content">
+                <strong>Admin Permissions:</strong> You have full access to view, edit and delete all products.
+                All changes are logged and cannot be undone.
+            </div>
+        </div>
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Confirm Deletion</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="deleteProductName">this product</strong>?</p>
+                <p class="warning-text">This action cannot be undone. The product will be permanently removed from the
+                    inventory.</p>
+                <div class="product-details" id="deleteProductDetails">
+                    <!-- Product details shown here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" id="cancelDelete">Cancel</button>
+                <button class="btn-delete-confirm" id="confirmDelete">
+                    <i class="fas fa-trash-alt"></i> Delete Permanently
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Edit Product</h3>
+                <button class="modal-close" id="closeEditModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editProductForm">
+                    <input type="hidden" id="editProductId">
+                    <input type="hidden" id="editOriginalSku">
+
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label for="editName" style="display:block; margin-bottom:5px; font-weight:500;">Product Name
+                            *</label>
+                        <input type="text" id="editName" required
+                            style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label for="editSku" style="display:block; margin-bottom:5px; font-weight:500;">SKU *</label>
+                        <input type="text" id="editSku" required
+                            style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
+                        <div id="editSkuError" style="color:red; font-size:12px; display:none;"></div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label for="editBarcode" style="display:block; margin-bottom:5px; font-weight:500;">Barcode
+                            (Optional)</label>
+                        <input type="text" id="editBarcode"
+                            style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label for="editCategory" style="display:block; margin-bottom:5px; font-weight:500;">Category
+                            *</label>
+                        <select id="editCategory" required
+                            style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
+                            <option value="Electronics">Electronics</option>
+                            <option value="Office Supplies">Office Supplies</option>
+                            <option value="Furniture">Furniture</option>
+                            <option value="Stationery">Stationery</option>
+                            <option value="Software">Software</option>
+                            <option value="Hardware">Hardware</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row" style="display:flex; gap:15px; margin-bottom: 15px;">
+                        <div class="form-group" style="flex:1;">
+                            <label for="editPrice" style="display:block; margin-bottom:5px; font-weight:500;">Price
+                                *</label>
+                            <input type="number" id="editPrice" min="0" step="0.01" required
+                                style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label for="editQuantity"
+                                style="display:block; margin-bottom:5px; font-weight:500;">Quantity *</label>
+                            <input type="number" id="editQuantity" min="0" required
+                                style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label for="editMinStock" style="display:block; margin-bottom:5px; font-weight:500;">Min Stock
+                            *</label>
+                        <input type="number" id="editMinStock" min="0" required
+                            style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="editDescription"
+                            style="display:block; margin-bottom:5px; font-weight:500;">Description</label>
+                        <textarea id="editDescription" rows="3"
+                            style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px; font-family:inherit;"></textarea>
+                    </div>
+
+                    <div class="form-actions" style="display:flex; justify-content:flex-end; gap:10px;">
+                        <button type="button" class="btn-cancel" id="cancelEdit">Cancel</button>
+                        <button type="submit" class="btn-add-product" style="border:none; cursor:pointer;">Update
+                            Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Product Modal -->
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal-content view-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-eye"></i> Product Details</h3>
+                <button class="modal-close" id="closeViewModal">&times;</button>
+            </div>
+            <div class="modal-body" id="viewProductDetails">
+                <!-- Product details loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Notification -->
+    <div class="notification" id="successNotification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationMessage">Operation completed successfully!</span>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <p>Loading inventory data...</p>
+    </div>
+
+    <!-- JavaScript files -->
+    <!-- Sidebar Integration Script -->
+    <script>
+        async function loadSidebar() {
+            try {
+                const response = await fetch('../Shared/sidebar.html');
+                if (!response.ok) throw new Error('Failed to load sidebar');
+
+                const sidebarHTML = await response.text();
+                const sidebarElement = document.createElement('div');
+                sidebarElement.innerHTML = sidebarHTML;
+
+                document.body.insertBefore(sidebarElement.firstElementChild, document.body.firstChild);
+
+                const loadingElement = document.getElementById('sidebarLoading');
+                if (loadingElement) loadingElement.style.display = 'none';
+
+                const sidebarScript = document.createElement('script');
+                sidebarScript.src = '../Shared/sidebar.js?v=2.0';
+                sidebarScript.onload = () => {
+                    console.log('Sidebar loaded successfully');
+
+                    if (window.adminSidebar) {
+                        window.adminSidebar.setActivePage('inventory');
+                    }
+
+                    if (window.innerWidth <= 1024) {
+                        const toggleBtn = document.createElement('button');
+                        toggleBtn.className = 'sidebar-toggle';
+                        toggleBtn.id = 'sidebarToggle';
+                        toggleBtn.innerHTML = '<i class="fas fa-bars"></i>';
+                        toggleBtn.setAttribute('aria-label', 'Toggle sidebar');
+                        document.body.appendChild(toggleBtn);
+                    }
+                };
+                document.body.appendChild(sidebarScript);
+
+            } catch (error) {
+                console.error('Error loading sidebar:', error);
+                createFallbackSidebar();
+            }
+        }
+
+        function createFallbackSidebar() {
+            const loadingElement = document.getElementById('sidebarLoading');
+            if (loadingElement) {
+                loadingElement.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <div class="sza-globe-logo" style="margin: 0 auto 10px;">
+                            <div class="globe-inner" style="width: 24px; height: 24px;"></div>
+                            <span class="logo-text-center" style="font-size: 8px;">SZA</span>
+                        </div>
+                        <p style="font-size: 14px; color: #a0aec0;">SZA GLOBAL</p>
+                        <button onclick="location.href='dashboard.html'" style="margin-top: 20px; padding: 8px 16px; background: #4299e1; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            Dashboard
+                        </button>
+                    </div>
+                `;
+                loadingElement.style.width = '70px';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadSidebar();
+        });
+
+        // Fail-safe Loader Removal
+        window.addEventListener('load', function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader) {
+                setTimeout(function () {
+                    loader.classList.add('fade-out');
+                    setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+                }, 500);
+            }
+        });
+        // Backup
+        setTimeout(function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader && !loader.classList.contains('fade-out')) {
+                loader.classList.add('fade-out');
+                setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+            }
+        }, 3000);
+    </script>
+
+    <!-- Global Settings Loader (Must be first) -->
+    <script src="../Shared/global-settings.js?v=4.0"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.0/dist/JsBarcode.all.min.js"></script>
+    <script src="inventory.js?v=4.0"></script>
+</body>
+
+</html>

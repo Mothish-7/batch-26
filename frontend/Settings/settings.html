@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Admin | IMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="settings.css">
+    <script src="../Shared/global-settings.js?v=4.0"></script>
+</head>
+
+<body class="light-theme">
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-brand-frame">
+            <div class="sza-globe-logo big">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+                <span class="logo-text-center">SZA</span>
+            </div>
+            <div class="loader-text">SZA GLOBAL</div>
+        </div>
+    </div>
+
+    <!-- Sidebar Loading Placeholder -->
+    <div class="sidebar-loading" id="sidebarLoading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-content">
+                <div class="title-section">
+                    <h1><i class="fas fa-cog"></i> Inventory Management</h1>
+                    <p class="subtitle">Configure your preferences</p>
+                </div>
+                <div class="header-actions">
+                    <div class="currency-selector">
+                        <span>USD $</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <button class="icon-btn theme-toggle active">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button class="icon-btn theme-toggle">
+                        <i class="fas fa-sun"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="settings-container">
+            <!-- Profile Settings -->
+            <section class="settings-section">
+                <div class="section-header">
+                    <i class="fas fa-user-circle"></i>
+                    <div>
+                        <h3>Profile Settings</h3>
+                        <p>Manage your account information and company details</p>
+                    </div>
+                </div>
+                <div class="card settings-card">
+                    <form id="profileForm">
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label for="fullName">Full Name</label>
+                                <input type="text" id="fullName" placeholder="John Doe">
+                            </div>
+                            <div class="form-group">
+                                <label for="emailAddress">Email Address</label>
+                                <input type="email" id="emailAddress" placeholder="admin@company.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="phoneNumber">Phone Number</label>
+                                <input type="tel" id="phoneNumber" placeholder="+1 234 567 890">
+                            </div>
+                            <div class="form-group">
+                                <label for="companyName">Company Name</label>
+                                <input type="text" id="companyName" placeholder="My Company Ltd.">
+                            </div>
+                            <div class="form-actions-full">
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-user-edit"></i> Update Profile
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Display Settings -->
+            <section class="settings-section">
+                <div class="section-header">
+                    <i class="fas fa-desktop"></i>
+                    <div>
+                        <h3>Display Settings</h3>
+                        <p>Customize system theme and regional preferences</p>
+                    </div>
+                </div>
+                <div class="card settings-card">
+                    <div class="settings-grid">
+                        <div class="form-group">
+                            <label for="currencySelect">Currency</label>
+                            <select id="currencySelect">
+                                <option value="INR">Indian Rupee (₹)</option>
+                                <option value="USD">US Dollar ($)</option>
+                                <option value="KWD">Kuwaiti Dinar (د.ك)</option>
+                                <option value="JPY">Japanese Yen (¥)</option>
+                                <option value="CHF">Swiss Franc (CHF)</option>
+                            </select>
+                        </div>
+                        <div class="form-actions-full">
+                            <button type="button" class="btn-primary" id="saveDisplayBtn">
+                                <i class="fas fa-save"></i> Save Display Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Account Security -->
+            <section class="settings-section">
+                <div class="section-header">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <h3>Account Security</h3>
+                        <p>Keep your account secure with a strong password</p>
+                    </div>
+                </div>
+                <div class="card settings-card">
+                    <div class="settings-grid">
+                        <div class="form-group-full">
+                            <label for="newPassword">New Password</label>
+                            <div class="password-input">
+                                <input type="password" id="newPassword" placeholder="Enter new password">
+                                <i class="fas fa-eye" id="togglePasswordBtn"></i>
+                            </div>
+                            <p class="form-hint" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">
+                                Leave blank to keep current password</p>
+                        </div>
+                        <div class="form-actions-full">
+                            <button type="button" class="btn-primary" id="saveSecurityBtn">
+                                <i class="fas fa-lock"></i> Update Password
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script>
+        // Sidebar Loading Logic
+        async function loadSidebar() {
+            try {
+                const response = await fetch('../Shared/sidebar.html');
+                if (!response.ok) throw new Error('Failed to load sidebar');
+                const sidebarHTML = await response.text();
+                const sidebarElement = document.createElement('div');
+                sidebarElement.innerHTML = sidebarHTML;
+                document.body.insertBefore(sidebarElement.firstElementChild, document.body.firstChild);
+
+                const loadingElement = document.getElementById('sidebarLoading');
+                if (loadingElement) loadingElement.style.display = 'none';
+
+                const sidebarScript = document.createElement('script');
+                sidebarScript.src = '../Shared/sidebar.js';
+                sidebarScript.onload = () => {
+                    if (window.adminSidebar) window.adminSidebar.setActivePage('settings.html');
+                };
+                document.body.appendChild(sidebarScript);
+            } catch (error) {
+                console.error('Error loading sidebar:', error);
+                document.getElementById('sidebarLoading').style.display = 'none';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', loadSidebar);
+
+        // Fail-safe Loader Removal
+        window.addEventListener('load', function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader) {
+                setTimeout(function () {
+                    loader.classList.add('fade-out');
+                    setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+                }, 500);
+            }
+        });
+        // Backup
+        setTimeout(function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader && !loader.classList.contains('fade-out')) {
+                loader.classList.add('fade-out');
+                setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+            }
+        }, 3000);
+    </script>
+    <script src="settings.js?v=4.0"></script>
+</body>
+
+</html>

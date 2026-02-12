@@ -1,0 +1,10 @@
+2026/02/08-21:35:08.148 4c74 Reusing MANIFEST D:\xampp\htdocs\batch 26\whatsapp-bot\.wwebjs_auth\session\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/MANIFEST-000001
+2026/02/08-21:35:08.149 4c74 Recovering log #101
+2026/02/08-21:35:08.214 4c74 Reusing old log D:\xampp\htdocs\batch 26\whatsapp-bot\.wwebjs_auth\session\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/000101.log 
+2026/02/08-21:35:24.604 282c Level-0 table #106: started
+2026/02/08-21:35:24.637 282c Level-0 table #106: 1077209 bytes OK
+2026/02/08-21:35:24.638 282c Delete type=0 #101
+2026/02/08-21:35:24.642 282c Compacting 1@1 + 1@2 files
+2026/02/08-21:35:24.738 282c Generated table #107@1: 48788 keys, 2191585 bytes
+2026/02/08-21:35:24.739 282c Compacted 1@1 + 1@2 files => 2191585 bytes
+2026/02/08-21:35:24.740 282c compacted to: files[ 0 0 1 0 0 0 0 ]

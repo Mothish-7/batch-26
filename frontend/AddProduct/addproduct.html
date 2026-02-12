@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product - Inventory Management System</title>
+    <link rel="stylesheet" href="../Dashboard/dashboard.css">
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="addproduct.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Temporary loading styles */
+        .sidebar-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background: #1a202c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e2e8f0;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #2d3748;
+            border-top: 3px solid #4299e1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Currency display for INR only */
+        .currency-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 8px;
+            background: #f0fff4;
+            color: #48bb78;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-brand-frame">
+            <div class="sza-globe-logo big">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+                <span class="logo-text-center">SZA</span>
+            </div>
+            <div class="loader-text">SZA GLOBAL</div>
+        </div>
+    </div>
+
+    <!-- Sidebar Loading Placeholder -->
+    <div class="sidebar-loading" id="sidebarLoading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Main Content Container -->
+    <div class="dashboard-container">
+        <!-- Page Header -->
+        <header class="page-header">
+            <div class="header-left">
+                <h1>
+                    <i class="fas fa-plus-circle"></i>
+                    Add New Product
+                </h1>
+                <p class="page-description">Add new products to your inventory. All fields marked with * are required.
+                </p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="window.location.href='dashboard.html'">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="add-product-container">
+            <!-- Product Form Section -->
+            <div class="form-section">
+                <div class="form-card">
+                    <div class="form-header">
+                        <h2><i class="fas fa-edit"></i> Product Information</h2>
+                        <p class="form-subtitle">Fill in the product details below.
+                        </p>
+                    </div>
+
+                    <form id="addProductForm" class="product-form">
+                        <!-- Product Name -->
+                        <div class="form-group">
+                            <label for="productName">
+                                Product Name *
+                                <span class="field-info">Enter the product name as it should appear in inventory</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-icon">
+                                    <i class="fas fa-box"></i>
+                                </span>
+                                <input type="text" id="productName" name="productName"
+                                    placeholder="e.g., Gaming Laptop, Office Chair, Smartphone" required
+                                    maxlength="100">
+                            </div>
+                            <div class="error-message" id="productNameError"></div>
+                        </div>
+
+                        <!-- SKU and Category Row -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="productSKU">
+                                    SKU (Stock Keeping Unit) *
+                                    <span class="field-info">Unique identifier for the product</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-icon">
+                                        <i class="fas fa-id-badge"></i>
+                                    </span>
+                                    <input type="text" id="productSKU" name="productSKU"
+                                        placeholder="e.g., LAP-GAM-001" required maxlength="50">
+                                </div>
+                                <div class="error-message" id="productSKUError"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="productBarcode">
+                                    Barcode (Universal)
+                                    <span class="field-info">External barcode (UPC/EAN) for scanning</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-icon">
+                                        <i class="fas fa-barcode"></i>
+                                    </span>
+                                    <input type="text" id="productBarcode" name="productBarcode"
+                                        placeholder="e.g., 123456789012" maxlength="100">
+                                </div>
+                                <div class="field-hint">
+                                    <i class="fas fa-info-circle"></i>
+                                    Used for quick scanning in the billing dashboard.
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="productCategory">
+                                    Category *
+                                    <span class="field-info">Select or enter product category</span>
+                                </label>
+                                <div class="category-container">
+                                    <div id="categoryDropdown" class="category-dropdown">
+                                        <div class="input-group">
+                                            <span class="input-icon">
+                                                <i class="fas fa-tags"></i>
+                                            </span>
+                                            <select id="productCategory" name="productCategory" required>
+                                                <option value="">Select a category</option>
+                                                <option value="Electronics">Electronics</option>
+                                                <option value="Furniture">Furniture</option>
+                                                <option value="Office Supplies">Office Supplies</option>
+                                                <option value="Clothing">Clothing</option>
+                                                <option value="Books">Books</option>
+                                                <option value="Grocery">Grocery</option>
+                                                <option value="Home Appliances">Home Appliances</option>
+                                                <option value="Sports">Sports</option>
+                                                <option value="Toys">Toys</option>
+                                                <option value="other">Other (Custom)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div id="categoryCustom" class="category-custom" style="display: none;">
+                                        <div class="input-group">
+                                            <span class="input-icon">
+                                                <i class="fas fa-tags"></i>
+                                            </span>
+                                            <input type="text" id="newCategory" name="newCategory"
+                                                placeholder="Enter new category name" maxlength="50">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="error-message" id="productCategoryError"></div>
+                            </div>
+                        </div>
+
+                        <!-- Price and Quantity Row -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="productPrice">
+                                    Price *
+                                    <span class="field-info">Selling price per unit</span>
+                                </label>
+                                <div class="price-input-container">
+                                    <div class="input-group">
+                                        <span class="input-icon">
+                                            <i class="fas fa-coins"></i>
+                                        </span>
+                                        <input type="number" id="productPrice" name="productPrice" placeholder="0.00"
+                                            min="0" step="0.01" required>
+                                        <span class="input-suffix currency-display" id="priceCurrency">USD</span>
+                                    </div>
+                                </div>
+                                <div class="error-message" id="productPriceError"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="productQuantity">
+                                    Initial Quantity *
+                                    <span class="field-info">Starting stock level</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-icon">
+                                        <i class="fas fa-boxes"></i>
+                                    </span>
+                                    <input type="number" id="productQuantity" name="productQuantity" placeholder="0"
+                                        min="0" required>
+                                </div>
+                                <div class="error-message" id="productQuantityError"></div>
+                            </div>
+                        </div>
+
+                        <!-- Minimum Stock and Date Row -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="productMinStock">
+                                    Minimum Stock Level *
+                                    <span class="field-info">Alert when stock falls below this level</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-icon">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </span>
+                                    <input type="number" id="productMinStock" name="productMinStock" placeholder="10"
+                                        min="1" value="10" required>
+                                </div>
+                                <div class="error-message" id="productMinStockError"></div>
+                                <div class="field-hint warning">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Low stock alerts will trigger when quantity falls below this level
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="productDate">
+                                    Date Added
+                                    <span class="field-info">Product addition date</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-icon">
+                                        <i class="fas fa-calendar"></i>
+                                    </span>
+                                    <input type="text" id="productDate" name="productDate" readonly>
+                                </div>
+                                <div class="field-hint">
+                                    <i class="fas fa-info-circle"></i>
+                                    Automatically set to today's date
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group">
+                            <label for="productDescription">
+                                Product Description
+                                <span class="field-info">Optional details about the product</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-icon">
+                                    <i class="fas fa-align-left"></i>
+                                </span>
+                                <textarea id="productDescription" name="productDescription"
+                                    placeholder="Describe the product features, specifications, or any important details..."
+                                    rows="4" maxlength="500"></textarea>
+                            </div>
+                            <div class="char-counter">
+                                <span id="charCount">0</span> / 500 characters
+                            </div>
+                        </div>
+
+                        <!-- Stock Status Preview -->
+                        <div class="stock-preview" id="stockPreview" style="display: none;">
+                            <div class="preview-header">
+                                <i class="fas fa-chart-bar"></i>
+                                <h4>Stock Status Preview</h4>
+                            </div>
+                            <div class="preview-content">
+                                <div class="preview-item">
+                                    <span class="preview-label">Current Quantity:</span>
+                                    <span class="preview-value" id="previewQuantity">0</span>
+                                </div>
+                                <div class="preview-item">
+                                    <span class="preview-label">Minimum Stock:</span>
+                                    <span class="preview-value" id="previewMinStock">10</span>
+                                </div>
+                                <div class="preview-item">
+                                    <span class="preview-label">Status:</span>
+                                    <span class="preview-value status-normal" id="previewStatus">In Stock</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="form-actions">
+                            <button type="reset" class="btn btn-secondary" id="resetFormBtn">
+                                <i class="fas fa-redo"></i> Clear Form
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="submitProductBtn">
+                                <i class="fas fa-plus-circle"></i> Add Product to Inventory
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sidebar Info Panel -->
+            <div class="info-panel">
+                <div class="info-card">
+                    <h3><i class="fas fa-lightbulb"></i> Quick Tips</h3>
+                    <ul class="tips-list">
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <strong>SKU Must Be Unique</strong>
+                            <p>Each product needs a unique SKU for proper inventory tracking.</p>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <strong>Set Realistic Minimum Stock</strong>
+                            <p>Low stock alerts help prevent running out of popular items.</p>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <strong>Accurate Pricing</strong>
+                            <p>Enter the correct selling price per unit.</p>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <strong>Complete Descriptions</strong>
+                            <p>Detailed descriptions help staff identify products quickly.</p>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-chart-bar"></i> Inventory Status</h3>
+                    <div class="status-info">
+                        <div class="status-item">
+                            <span class="status-label">Total Products:</span>
+                            <span class="status-value" id="totalProductsCount">0</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Low Stock Items:</span>
+                            <span class="status-value warning" id="lowStockCount">0</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Inventory Value:</span>
+                            <span class="status-value" id="inventoryValue">$0</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Currency:</span>
+                            <span class="status-value currency-display" id="currentCurrency">USD</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                    <div class="activity-preview" id="activityPreview">
+                        <div class="empty-activity">
+                            <i class="fas fa-stream"></i>
+                            <p>No recent activity</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Modal -->
+        <div class="modal-overlay" id="successModal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header success">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Product Added Successfully!</h3>
+                </div>
+                <div class="modal-body">
+                    <p>The new product has been added to your inventory.</p>
+                    <div class="product-summary" id="productSummary">
+                        <!-- Product summary will be inserted here -->
+                    </div>
+                    <div id="barcode-container" style="text-align: center; margin-top: 20px;">
+                        <svg id="barcode" style="max-width: 100%; height: auto;"></svg>
+                        <p style="margin-top: 10px; font-weight: 600; color: #4a5568;">Product Barcode (Downloaded
+                            Automatically)</p>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" id="addAnotherBtn">
+                        <i class="fas fa-plus"></i> Add Another Product
+                    </button>
+                    <button class="btn btn-primary" id="viewDashboardBtn">
+                        <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Script -->
+    <!-- Barcode Library -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.0/dist/JsBarcode.all.min.js"></script>
+    <!-- Add Product Controller -->
+    <script src="addproduct.js?v=1.1"></script>
+
+    <!-- Sidebar Integration Script -->
+    <script>
+        async function loadSidebar() {
+            try {
+                const response = await fetch('../Shared/sidebar.html');
+                if (!response.ok) throw new Error('Failed to load sidebar');
+
+                const sidebarHTML = await response.text();
+                const sidebarElement = document.createElement('div');
+                sidebarElement.innerHTML = sidebarHTML;
+
+                document.body.insertBefore(sidebarElement.firstElementChild, document.body.firstChild);
+
+                const loadingElement = document.getElementById('sidebarLoading');
+                if (loadingElement) loadingElement.style.display = 'none';
+
+                const sidebarScript = document.createElement('script');
+                sidebarScript.src = '../Shared/sidebar.js';
+                sidebarScript.onload = () => {
+                    console.log('Sidebar loaded successfully');
+
+                    if (window.adminSidebar) {
+                        window.adminSidebar.setActivePage('add-product');
+                    }
+
+                    if (window.innerWidth <= 1024) {
+                        const toggleBtn = document.createElement('button');
+                        toggleBtn.className = 'sidebar-toggle';
+                        toggleBtn.id = 'sidebarToggle';
+                        toggleBtn.innerHTML = '<i class="fas fa-bars"></i>';
+                        toggleBtn.setAttribute('aria-label', 'Toggle sidebar');
+                        document.body.appendChild(toggleBtn);
+                    }
+                };
+                document.body.appendChild(sidebarScript);
+
+            } catch (error) {
+                console.error('Error loading sidebar:', error);
+                createFallbackSidebar();
+            }
+        }
+
+        function createFallbackSidebar() {
+            const loadingElement = document.getElementById('sidebarLoading');
+            if (loadingElement) {
+                loadingElement.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <i class="fas fa-boxes" style="font-size: 24px; color: #4299e1; margin-bottom: 10px;"></i>
+                        <p style="font-size: 14px; color: #a0aec0;">IMS</p>
+                        <button onclick="window.location.href = '../Dashboard/dashboard.html';" style="margin-top: 20px; padding: 8px 16px; background: #4299e1; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            Dashboard
+                        </button>
+                    </div>
+                `;
+                loadingElement.style.width = '70px';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadSidebar();
+        });
+    </script> <!-- Global Settings Loader (Must be first) -->`r`n
+    <script src="../Shared/global-settings.js?v=2.0"></script>`r`n
+</body>
+
+</html>

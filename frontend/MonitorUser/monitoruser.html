@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor Users - Admin | IMS</title>
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Application CSS -->
+    <link rel="stylesheet" href="../Dashboard/dashboard.css">
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="monitoruser.css">
+</head>
+
+<body>
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-brand-frame">
+            <div class="sza-globe-logo big">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+                <span class="logo-text-center">SZA</span>
+            </div>
+            <div class="loader-text">SZA GLOBAL</div>
+        </div>
+    </div>
+
+    <div class="monitor-wrapper">
+        <!-- Sidebar Placeholder (Injected by JS) -->
+        <div class="sidebar-loading" id="sidebarLoading">
+            <div class="loading-spinner"></div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header Nav -->
+            <header class="monitor-top-header">
+                <div class="header-breadcrumb">
+                    <i class="fas fa-user-shield"></i>
+                    <span>User Management</span>
+                    <i class="fas fa-chevron-right separator"></i>
+                    <span class="current-page">Monitor Users</span>
+                </div>
+                <div class="user-profile-header">
+                    <div class="profile-info">
+                        <span id="adminName" class="p-name">Admin</span>
+                        <span class="p-role">Administrator</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Monitor View -->
+            <div class="monitor-container">
+                <div class="monitor-header">
+                    <div class="header-title">
+                        <h1>User Monitoring</h1>
+                        <p>Track team activity, login/logout events, and performance metrics.</p>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-icon icon-blue">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Team</h3>
+                            <div class="value" id="totalTeam">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-green">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Active Today</h3>
+                            <div class="value" id="activeToday">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Monitor Card -->
+                <div class="monitor-card">
+                    <div class="card-header">
+                        <h2>Team Activity Monitor</h2>
+                        <div class="monitor-filters">
+                            <select class="filter-select" id="roleFilter">
+                                <option value="all">All Role Types</option>
+                                <option value="admin">Admins Only</option>
+                                <option value="user">Users Only</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="monitor-table">
+                            <thead>
+                                <tr>
+                                    <th>User Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Last Login</th>
+                                    <th>Last Logout</th>
+                                    <th>Revenue Contributed</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monitorTableBody">
+                                <!-- Users will be injected here -->
+                                <tr>
+                                    <td colspan="6" style="text-align:center;">Loading user data...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification" class="notification-container"></div>
+
+    <!-- Application JS -->
+    <script>
+        async function loadSidebar() {
+            try {
+                const response = await fetch('../Shared/sidebar.html');
+                if (!response.ok) throw new Error('Failed to load sidebar');
+                const sidebarHTML = await response.text();
+                const sidebarElement = document.createElement('div');
+                sidebarElement.innerHTML = sidebarHTML;
+                document.body.insertBefore(sidebarElement.firstElementChild, document.body.firstChild);
+
+                const loadingElement = document.getElementById('sidebarLoading');
+                if (loadingElement) loadingElement.style.display = 'none';
+
+                const sidebarScript = document.createElement('script');
+                sidebarScript.src = '../Shared/sidebar.js';
+                sidebarScript.onload = () => {
+                    if (window.adminSidebar) window.adminSidebar.setActivePage('monitoruser');
+                };
+                document.body.appendChild(sidebarScript);
+            } catch (error) {
+                console.error('Error loading sidebar:', error);
+                document.getElementById('sidebarLoading').style.display = 'none';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', loadSidebar);
+
+        // Fail-safe Loader Removal
+        window.addEventListener('load', function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader) {
+                setTimeout(function () {
+                    loader.classList.add('fade-out');
+                    setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+                }, 500);
+            }
+        });
+        // Backup
+        setTimeout(function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader && !loader.classList.contains('fade-out')) {
+                loader.classList.add('fade-out');
+                setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+            }
+        }, 3000);
+    </script>
+    <script src="monitoruser.js"></script>    <!-- Global Settings Loader (Must be first) -->`r`n    <script src="../Shared/global-settings.js?v=2.0"></script>`r`n</body>
+
+</html>

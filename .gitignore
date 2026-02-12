@@ -1,0 +1,40 @@
+# .gitignore for IMS
+
+# Environment files (SECURITY)
+.env
+.env.local
+.env.*.local
+
+# Database backups
+backend/backups/*.sql
+backend/backups/*.zip
+
+# Log files
+*.log
+logs/
+backend/emails.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Dependencies (if using composer/npm)
+vendor/
+node_modules/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# User uploaded files
+uploads/*
+!uploads/.gitkeep
