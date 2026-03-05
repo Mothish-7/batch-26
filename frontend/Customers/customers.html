@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Management - IMS GLOBAL</title>
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="../Dashboard/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .customer-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card.due { border-left: 4px solid #ef4444; }
+        .stat-card.wholesale { border-left: 4px solid #3b82f6; }
+        
+        .type-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .type-wholesale { background: #eff6ff; color: #1d4ed8; }
+        .type-retail { background: #f0fdf4; color: #15803d; }
+        
+        .due-amount { color: #ef4444; font-weight: 600; }
+        .credit-limit { color: #64748b; font-size: 12px; }
+    </style>
+</head>
+<body class="light-theme">
+    <div id="sidebarPlaceholder"></div>
+
+    <main class="main-content">
+        <header class="dashboard-header">
+            <div class="welcome-section">
+                <h1>Customer Management</h1>
+                <p>Manage retail and wholesale customer profiles</p>
+            </div>
+            <div class="header-actions">
+                <button class="action-btn primary" id="addCustomerBtn">
+                    <i class="fas fa-user-plus"></i> Add New Customer
+                </button>
+            </div>
+        </header>
+
+        <div class="customer-stats">
+            <div class="stat-card">
+                <h3>Total Customers</h3>
+                <span class="value" id="totalCustCount">0</span>
+            </div>
+            <div class="stat-card wholesale">
+                <h3>Wholesale Partners</h3>
+                <span class="value" id="wholesaleCustCount">0</span>
+            </div>
+            <div class="stat-card due">
+                <h3>Total Receivables</h3>
+                <span class="value" id="totalReceivables">$0.00</span>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="card-header">
+                <h2>Customer List</h2>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="customerSearch" placeholder="Search by name, phone or email...">
+                </div>
+            </div>
+            <table class="data-table" id="customerTable">
+                <thead>
+                    <tr>
+                        <th>Customer Name</th>
+                        <th>Contact Info</th>
+                        <th>Type</th>
+                        <th>Credit / Due</th>
+                        <th>Joined Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="customerTableBody">
+                    <!-- Dynamic Rows -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Add/Edit Customer Modal -->
+    <div id="customerModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 500px">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Customer</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="customerForm">
+                <input type="hidden" id="customerId">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="custName" required placeholder="John Doe">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label>Phone Number</label>
+                            <input type="tel" id="custPhone" required placeholder="+1234567890">
+                        </div>
+                        <div class="form-group flex-1">
+                            <label>Email Address</label>
+                            <input type="email" id="custEmail" placeholder="john@example.com">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Customer Type</label>
+                        <select id="custType">
+                            <option value="Retail">Retail</option>
+                            <option value="Wholesale">Wholesale</option>
+                        </select>
+                    </div>
+                    <div id="wholesaleFields" style="display:none">
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label>Credit Limit</label>
+                                <input type="number" id="custLimit" value="0" min="0">
+                            </div>
+                            <div class="form-group flex-1">
+                                <label>Opening Balance (Due)</label>
+                                <input type="number" id="custDue" value="0" min="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script src="../Shared/global-settings.js"></script>
+    <script src="customers.js"></script>
+</body>
+</html>

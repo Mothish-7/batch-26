@@ -33,8 +33,20 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     switch ($method) {
         case 'GET':
             try {
-                // Fetch all users EXCLUDING the main admin owner
-                $stmt = $pdo->prepare("SELECT user_id, full_name, email, role, last_login, last_logout, created_at, permissions FROM users WHERE company_id = ? AND email != ? ORDER BY role ASC, created_at DESC");
+                // Fetch all users EXCLUDING the main admin owner, including is_online and Daily Revenue
+                $stmt = $pdo->prepare("
+                    SELECT 
+                        u.user_id, u.full_name, u.email, u.role, u.last_login, u.last_logout, u.created_at, u.permissions, u.is_online,
+                        IFNULL((
+                            SELECT SUM(grand_total) 
+                            FROM orders 
+                            WHERE user_id = u.user_id 
+                            AND DATE(created_at) = CURDATE()
+                        ), 0) as daily_revenue
+                    FROM users u 
+                    WHERE u.company_id = ? AND u.email != ? 
+                    ORDER BY u.role ASC, u.created_at DESC
+                ");
                 $stmt->execute([$companyId, $mainAdminEmail]);
                 $users = $stmt->fetchAll();
                 sendResponse($users);
@@ -86,6 +98,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
             if (!$data || !isset($data['user_id'])) sendResponse(['error' => 'Invalid input or Missing User ID'], 400);
 
             try {
+                if (isset($data['action']) && $data['action'] === 'reset_status') {
+                    $stmtReset = $pdo->prepare("UPDATE users SET is_online = 0, last_logout = CURRENT_TIMESTAMP WHERE user_id = ? AND company_id = ?");
+                    $stmtReset->execute([$data['user_id'], $companyId]);
+
+                    // Log activity
+                    Logger::log($pdo, $companyId, $adminId, 'Force Logout', "User {$data['user_id']} status reset by Admin");
+
+                    sendResponse(['success' => true]);
+                }
+
                 // Prevent updating the main admin
                 // Check if the user being updated is the main admin
                 $stmtCheck = $pdo->prepare("SELECT email FROM users WHERE user_id = ?");

@@ -2,15 +2,15 @@
 require_once 'db_connect.php';
 require_once 'utils/csrf.php';
 
-// CSRF Protection for logout (prevent malicious logouts)
+// CSRF Protection for logout
 CSRF::requireToken();
 
 if (isset($_SESSION['user_id'])) {
     $userId = $_SESSION['user_id'];
     $companyId = $_SESSION['company_id'];
 
-    // Update last_logout timestamp
-    $stmt = $pdo->prepare("UPDATE users SET last_logout = CURRENT_TIMESTAMP WHERE user_id = ?");
+    // Update last_logout timestamp and offline status
+    $stmt = $pdo->prepare("UPDATE users SET last_logout = CURRENT_TIMESTAMP, is_online = 0 WHERE user_id = ?");
     $stmt->execute([$userId]);
 
     // Log activity

@@ -49,18 +49,31 @@ try {
     $stmtDisp->execute([$userId]);
     $display = $stmtDisp->fetch(PDO::FETCH_ASSOC);
 
-    // Default Display
-    if (!$display) {
+    // If no personal display settings, inherit company defaults (especially currency)
+    if (!$display && isset($user['user_id'])) {
+        // Find the admin's display settings for this company
+        $stmtAdmin = $pdo->prepare("
+            SELECT ds.currency, ds.theme, ds.language
+            FROM display_settings ds 
+            JOIN users u ON ds.user_id = u.user_id 
+            WHERE u.company_id = (SELECT company_id FROM users WHERE user_id = ?) 
+            AND u.role = 'admin' 
+            LIMIT 1
+        ");
+        $stmtAdmin->execute([$userId]);
+        $adminSettings = $stmtAdmin->fetch(PDO::FETCH_ASSOC);
+
         $display = [
-            'theme' => 'dark',
-            'currency' => 'USD',
+            'theme' => $adminSettings['theme'] ?? 'dark',
+            'currency' => $adminSettings['currency'] ?? 'USD',
             'items_per_page' => 25,
-            'language' => 'en',
+            'language' => $adminSettings['language'] ?? 'en',
             'date_format' => 'MM/DD/YYYY',
             'auto_backup' => 1,
             'backup_frequency' => 'daily'
         ];
     }
+
     $display['auto_backup'] = (bool)$display['auto_backup'];
 
     // 4. Fetch Security Settings (Masked)
@@ -79,11 +92,11 @@ try {
     // Construct Response
     $response = [
         'user_id' => $user['user_id'],
-        'full_name' => $user['full_name'],
-        'email' => $user['email'],
-        'phone' => $user['phone'],
+        'full_name' => $user['full_name'] ?? '',
+        'email' => $user['email'] ?? '',
+        'phone' => $user['phone'] ?? '',
         'role' => $user['role'],
-        'company_name' => $user['company_name'] ?? '',
+        'company_name' => $user['company_name'] ?? 'IMS GLOBAL',
         'settings' => [
             'notifications' => $notif,
             'display' => $display,
@@ -91,10 +104,10 @@ try {
         ]
     ];
 
-    echo json_encode($response);
+    sendResponse($response);
 
 } catch (Exception $e) {
-    http_response_code(500);
-    echo json_encode(['error' => $e->getMessage()]);
+    error_log("Settings Fetch Error: " . $e->getMessage());
+    sendResponse(['error' => $e->getMessage()], 500);
 }
 ?>

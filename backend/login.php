@@ -33,12 +33,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         sendResponse(['error' => 'Invalid input'], 400);
     }
 
-    $email = $data['email'] ?? '';
-    $password = $data['password'] ?? '';
+    $email = isset($data['email']) ? trim($data['email']) : '';
+    $password = isset($data['password']) ? trim($data['password']) : '';
 
     if (!$email || !$password) {
+        error_log("[LOGIN_DEBUG] Missing email or password. Data: " . print_r($data, true));
         sendResponse(['error' => 'Missing email or password'], 400);
     }
+    
+    // DEBUG: Log received password details (Keep for now until verified, or verify via user)
+    // error_log("[LOGIN_DEBUG] Attempting login for: $email");
 
     try {
         $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
@@ -61,8 +65,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Log activity
             Logger::log($pdo, $user['company_id'], $user['user_id'], 'Login', 'User logged in');
 
-            // Update last_login timestamp
-            $stmtUpdate = $pdo->prepare("UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE user_id = ?");
+            // Update last_login timestamp and is_online status
+            $stmtUpdate = $pdo->prepare("UPDATE users SET last_login = CURRENT_TIMESTAMP, is_online = 1 WHERE user_id = ?");
             $stmtUpdate->execute([$user['user_id']]);
 
             // Fetch user settings for preloading

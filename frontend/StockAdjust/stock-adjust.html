@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Adjustment | IMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="stock-adjust.css">
+    <script src="../Shared/global-settings.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div id="sidebarPlaceholder"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-title">
+                <div class="page-title-icon">
+                    <i class="fas fa-sliders-h"></i>
+                </div>
+                <div>
+                    <h1>Stock Adjustment</h1>
+                    <p>Manually adjust inventory quantities for Retail &amp; Wholesale</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary strip -->
+        <div class="totals-strip" id="totalsStrip">
+            <div class="total-card">
+                <span class="tc-label">Total Products</span>
+                <span class="tc-value" id="totalProducts">—</span>
+            </div>
+            <div class="total-card">
+                <span class="tc-label">In Stock</span>
+                <span class="tc-value" id="totalInStock">—</span>
+            </div>
+            <div class="total-card">
+                <span class="tc-label">Low Stock</span>
+                <span class="tc-value" id="totalLowStock">—</span>
+            </div>
+            <div class="total-card">
+                <span class="tc-label">Out of Stock</span>
+                <span class="tc-value" id="totalOutStock">—</span>
+            </div>
+        </div>
+
+        <!-- Products Table Card -->
+        <div class="card">
+            <!-- Filters -->
+            <div class="filter-row">
+                <input type="text" id="searchInput" placeholder="🔍  Search by name, SKU or category…">
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                </select>
+                <select id="stockFilter">
+                    <option value="">All Stock</option>
+                    <option value="in_stock">In Stock</option>
+                    <option value="low_stock">Low Stock</option>
+                    <option value="out_stock">Out of Stock</option>
+                </select>
+            </div>
+
+            <!-- Table -->
+            <div class="table-wrapper">
+                <table id="productsTable">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Category</th>
+                            <th>Retail Price</th>
+                            <th>Wholesale Price</th>
+                            <th>Current Qty</th>
+                            <th>Min Stock</th>
+                            <th>Status</th>
+                            <th>Adjust Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTbody">
+                        <tr>
+                            <td colspan="9" style="text-align:center;padding:40px;color:var(--text-muted)">
+                                <i class="fas fa-spinner fa-spin"></i> Loading products…
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ── Adjust Stock Modal ── -->
+    <div class="modal-backdrop" id="adjustModal" role="dialog" aria-modal="true">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-sliders-h" style="color:#6366f1;margin-right:8px"></i>Adjust Stock</h3>
+                <button class="modal-close" id="modalClose" aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+
+            <!-- Product info -->
+            <div class="modal-product-info" id="modalProductInfo">
+                <div class="prod-name" id="mpName">—</div>
+                <div class="prod-meta" id="mpMeta">—</div>
+                <div class="current-qty" id="mpCurrentQty">—</div>
+            </div>
+
+            <!-- Sale type -->
+            <div class="sale-type-tabs">
+                <button class="sale-tab active-tab-retail" id="tabRetail" onclick="setSaleType('Retail')">
+                    <i class="fas fa-store"></i> Retail
+                </button>
+                <button class="sale-tab" id="tabWholesale" onclick="setSaleType('Wholesale')">
+                    <i class="fas fa-truck-loading"></i> Wholesale
+                </button>
+            </div>
+
+            <!-- Adjust type -->
+            <label
+                style="font-size:0.8rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;display:block;">Adjustment
+                Type</label>
+            <div class="adjust-type-row">
+                <div class="adjust-opt active-add" id="optAdd" onclick="setAdjustType('add')">
+                    <i class="fas fa-plus-circle"></i> Add Stock
+                </div>
+                <div class="adjust-opt" id="optSubtract" onclick="setAdjustType('subtract')">
+                    <i class="fas fa-minus-circle"></i> Reduce Stock
+                </div>
+                <div class="adjust-opt" id="optSet" onclick="setAdjustType('set')">
+                    <i class="fas fa-equals"></i> Set Exact
+                </div>
+            </div>
+
+            <!-- Amount -->
+            <div class="form-group">
+                <label for="adjustAmount" id="amountLabel">Quantity to Add</label>
+                <input type="number" id="adjustAmount" min="0" value="0" oninput="updatePreview()">
+            </div>
+
+            <!-- Preview -->
+            <div class="preview-box" id="previewBox">
+                <span id="previewOld" class="old-val">—</span>
+                <span class="arrow"><i class="fas fa-arrow-right"></i></span>
+                <span id="previewNew" class="new-val add-color">—</span>
+                <span style="font-size:0.78rem;color:var(--text-muted);margin-left:auto;" id="previewLabel">new
+                    quantity</span>
+            </div>
+
+            <!-- Reason -->
+            <div class="form-group">
+                <label for="adjustReason">Reason <span style="color:#94a3b8;font-weight:400;">(optional)</span></label>
+                <textarea id="adjustReason" placeholder="e.g. Stock count correction, damaged goods, supplier delivery…"
+                    rows="2"></textarea>
+            </div>
+
+            <!-- Submit -->
+            <button class="btn-submit" id="btnSubmitAdj" onclick="submitAdjustment()">
+                <i class="fas fa-check"></i> Apply Adjustment
+            </button>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script src="stock-adjust.js"></script>
+</body>
+
+</html>

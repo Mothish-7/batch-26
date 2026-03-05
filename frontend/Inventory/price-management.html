@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Management - IMS GLOBAL</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../Dashboard/dashboard.css">
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="price-management.css">
+    <style>
+        .sidebar-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background: #1a202c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e2e8f0;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #2d3748;
+            border-top: 3px solid #4299e1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-brand-frame">
+            <div class="sza-globe-logo big">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+                <span class="logo-text-center">IMS</span>
+            </div>
+            <div class="loader-text">IMS GLOBAL</div>
+        </div>
+    </div>
+
+    <!-- Sidebar Loading Placeholder -->
+    <div class="sidebar-loading" id="sidebarLoading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-content">
+                <div class="title-section">
+                    <h1><i class="fas fa-tags"></i> Price Management</h1>
+                    <p class="subtitle">Set prices, bulk discounts, and view history</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-refresh" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i> Refresh Data
+                    </button>
+                    <button class="btn-export" id="exportPriceList">
+                        <i class="fas fa-file-download"></i> Export Price List
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Tabs -->
+        <div class="pricing-tabs-container">
+            <div class="pricing-tabs">
+                <button class="tab-btn active" data-tab="basic">
+                    <i class="fas fa-dollar-sign"></i> Basic Pricing
+                </button>
+                <button class="tab-btn" data-tab="bulk">
+                    <i class="fas fa-layer-group"></i> Bulk Discount Rules
+                </button>
+                <button class="tab-btn" data-tab="special">
+                    <i class="fas fa-user-tag"></i> Special Customer Pricing
+                </button>
+                <button class="tab-btn" data-tab="history">
+                    <i class="fas fa-history"></i> Price History
+                </button>
+            </div>
+
+            <!-- Basic Pricing Tab -->
+            <div class="tab-content active" id="basic-tab">
+                <div class="controls-row">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="productSearch" placeholder="Search product for price update...">
+                    </div>
+                </div>
+
+                <div class="price-cards-grid" id="priceCardsGrid">
+                    <!-- Loaded dynamically -->
+                    <div class="loading-placeholder">
+                        <i class="fas fa-spinner fa-spin"></i> Loading Price List...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bulk Discount Rules Tab -->
+            <div class="tab-content" id="bulk-tab">
+                <div class="tab-header">
+                    <h3><i class="fas fa-plus-circle"></i> Create Bulk Discount Rule</h3>
+                    <p>Apply global or category-specific bulk discount tiers.</p>
+                </div>
+                <div class="bulk-form-container">
+                    <form id="bulkRuleForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Target Products</label>
+                                <select id="bulkTarget" required>
+                                    <option value="all">All Products</option>
+                                    <option value="category">Specific Category</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="bulkCatGroup" style="display:none;">
+                                <label>Select Category</label>
+                                <select id="bulkCategory">
+                                    <option value="">Loading...</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="discount-tiers" id="discountTiers">
+                            <div class="tier-item">
+                                <div class="form-group">
+                                    <label>If Quantity ≥</label>
+                                    <input type="number" name="qty[]" placeholder="50" min="1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Apply Discount %</label>
+                                    <input type="number" name="discount[]" placeholder="5" min="0" max="100" step="0.1"
+                                        required>
+                                </div>
+                                <button type="button" class="btn-remove-tier"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add-tier" id="addTierBtn">
+                            <i class="fas fa-plus"></i> Add Another Tier
+                        </button>
+                        <div class="form-actions-row">
+                            <button type="submit" class="btn-save-rule">Save Discount Rules</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Special Customer Pricing Tab -->
+            <div class="tab-content" id="special-tab">
+                <div class="special-pricing-header">
+                    <div class="title-info">
+                        <h3><i class="fas fa-user-check"></i> VIP Customer Overrides</h3>
+                        <p>Assign dedicated pricing for your most important wholesale customers.</p>
+                    </div>
+                    <button class="btn-primary" id="addSpecialPriceBtn">
+                        <i class="fas fa-plus"></i> Add Special Price
+                    </button>
+                </div>
+                <div class="special-pricing-list" id="specialPricingList">
+                    <div class="empty-state">
+                        <i class="fas fa-users-cog"></i>
+                        <p>No special customer pricing rules yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Price History Tab -->
+            <div class="tab-content" id="history-tab">
+                <div class="history-controls">
+                    <div class="date-filter">
+                        <input type="date" id="historyDate">
+                    </div>
+                    <div class="search-box small">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="historySearch" placeholder="Filter by product or user...">
+                    </div>
+                </div>
+                <div class="history-table-container">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Product</th>
+                                <th>Field Changed</th>
+                                <th>Old Value</th>
+                                <th>New Value</th>
+                                <th>Changed By</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Price Update Modal -->
+    <div class="modal-overlay" id="priceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Edit Product Profit Margins</h3>
+                <button class="modal-close" id="closePriceModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="priceUpdateForm">
+                    <input type="hidden" id="modalProductId">
+                    <div class="product-info-banner">
+                        <span id="modalProductName">Product Name</span>
+                        <span class="sku-badge" id="modalProductSKU">SKU</span>
+                    </div>
+
+                    <div class="pricing-calculator-card">
+                        <div class="form-group">
+                            <label>Cost Price (Buying Price)</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-hand-holding-usd"></i>
+                                <input type="number" id="modalCostPrice" step="0.01" required>
+                            </div>
+                        </div>
+
+                        <div class="margin-row">
+                            <div class="form-group" style="flex:2">
+                                <label>Retail Profit %</label>
+                                <input type="number" id="modalRetailMargin" step="0.1">
+                                <div class="calc-result">Final Retail: <strong id="calcRetailPrice">0</strong></div>
+                            </div>
+                            <div class="form-group" style="flex:2">
+                                <label>Wholesale Profit %</label>
+                                <input type="number" id="modalWholesaleMargin" step="0.1">
+                                <div class="calc-result">Final Wholesale: <strong id="calcWholesalePrice">0</strong>
+                                </div>
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label>Tax %</label>
+                                <input type="number" id="modalTaxPercent" step="0.1" value="0">
+                            </div>
+                        </div>
+
+                        <div class="form-row" style="margin-top:15px; border-top:1px solid #edf2f7; padding-top:15px;">
+                            <div class="form-group" style="flex:1">
+                                <label>Price Effective From</label>
+                                <input type="date" id="modalEffectiveDate">
+                            </div>
+                            <div class="form-group"
+                                style="flex:1; display:flex; align-items:center; gap:10px; padding-top:25px;">
+                                <input type="checkbox" id="modalIncludesTax" style="width:20px; height:20px;">
+                                <label for="modalIncludesTax" style="margin:0;">Price Includes Tax</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="manual-price-toggle">
+                        <details>
+                            <summary><i class="fas fa-keyboard"></i> Manual Price Overrides</summary>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Set Retail Price Manually</label>
+                                    <input type="number" id="manualRetailPrice" step="0.01">
+                                </div>
+                                <div class="form-group">
+                                    <label>Set Wholesale Price Manually</label>
+                                    <input type="number" id="manualWholesalePrice" step="0.01">
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn-cancel" id="cancelPriceUpdate">Cancel</button>
+                        <button type="submit" class="btn-save">Update Prices & Sync History</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Special Pricing Modal -->
+    <div class="modal-overlay" id="specialPriceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-tag"></i> Add Special Pricing Override</h3>
+                <button class="modal-close" id="closeSpecialModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="specialPriceForm">
+                    <div class="form-group">
+                        <label>Select Customer</label>
+                        <select id="specialCustomer" required>
+                            <option value="">Loading customers...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Product</label>
+                        <select id="specialProduct" required>
+                            <option value="">Loading products...</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Special Fixed Price (Optional)</label>
+                            <input type="number" id="specialFixedPrice" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Or Special Discount %</label>
+                            <input type="number" id="specialDiscountPercent" step="0.1" value="0">
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn-cancel" id="cancelSpecialPrice">Cancel</button>
+                        <button type="submit" class="btn-save">Save Override</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Scripts -->
+    <script src="../Shared/global-settings.js?v=5.0"></script>
+    <script src="price-management.js?v=1.0"></script>
+
+    <!-- Sidebar Integration -->
+    <script>
+        async function loadSidebar() {
+            try {
+                const response = await fetch('../Shared/sidebar.html');
+                const sidebarHTML = await response.text();
+                const sidebarElement = document.createElement('div');
+                sidebarElement.innerHTML = sidebarHTML;
+                document.body.insertBefore(sidebarElement.firstElementChild, document.body.firstChild);
+
+                const script = document.createElement('script');
+                script.src = '../Shared/sidebar.js';
+                script.onload = () => {
+                    if (window.adminSidebar) window.adminSidebar.setActivePage('price-management');
+                    document.getElementById('sidebarLoading').style.display = 'none';
+                };
+                document.body.appendChild(script);
+            } catch (e) {
+                console.error('Sidebar error:', e);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', loadSidebar);
+    </script>
+</body>
+
+</html>

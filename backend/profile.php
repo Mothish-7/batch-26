@@ -20,6 +20,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 switch ($method) {
     case 'GET':
+        try {
             $stmt = $pdo->prepare("SELECT u.user_id, u.full_name, u.email, u.phone, u.role, c.company_name 
                                  FROM users u 
                                  JOIN companies c ON u.company_id = c.company_id 
@@ -92,6 +93,13 @@ switch ($method) {
                 if ($stmtCheck->fetch()) {
                     throw new Exception("Email address is already in use by another user");
                 }
+
+                // If admin, also update the companies table admin_email for alerts sync
+                if ($_SESSION['role'] === 'admin') {
+                    $stmtInfo = $pdo->prepare("UPDATE companies SET admin_email = ? WHERE company_id = ?");
+                    $stmtInfo->execute([$data['email'], $companyId]);
+                }
+
                 $updateUser[] = "email = ?";
                 $paramsU[] = $data['email'];
                 // Update session email

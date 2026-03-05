@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wholesale Sales - IMS GLOBAL</title>
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="../UserDashboard/user-dashboard.css">
+    <link rel="stylesheet" href="wholesale-sales.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="light-theme">
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-brand-frame">
+            <div class="sza-globe-logo big">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+                <span class="logo-text-center">IMS</span>
+            </div>
+            <div class="loader-text">IMS GLOBAL</div>
+        </div>
+    </div>
+
+    <!-- Sidebar Loading Placeholder -->
+    <div id="sidebarPlaceholder"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Navigation -->
+        <header class="dashboard-header">
+            <div class="welcome-section">
+                <h1>Wholesale Billing</h1>
+                <p>Bulk orders & customer credit management</p>
+            </div>
+            <div class="header-nav-tabs">
+                <button class="nav-tab active" onclick="switchWholesaleView('billing')">New Order</button>
+                <button class="nav-tab" onclick="switchWholesaleView('history')">Order History</button>
+            </div>
+            <div class="session-info">
+                <div class="info-item">
+                    <i class="far fa-calendar"></i>
+                    <span id="currentDate">11 Jan 2026</span>
+                </div>
+                <div class="user-profile-mini">
+                    <span id="userNameDisplay">Wholesale Staff</span>
+                    <div class="user-avatar" id="userAvatar">W</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Views Container -->
+        <div id="viewContainer">
+            <!-- Wholesale Sales View -->
+            <section id="wholesaleSalesView" class="view-section active">
+                <div class="billing-container">
+                    <div class="billing-form-card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-boxes"></i> Bulk Order Invoice</h2>
+                            <span class="invoice-num" id="invoiceNumber">#WHO-0000</span>
+                        </div>
+                        <form id="wholesaleBillingForm">
+                            <div class="form-section">
+                                <label>Wholesale Customer</label>
+                                <div class="form-row">
+                                    <div class="form-group flex-2">
+                                        <select id="customerSelect" class="form-select" required>
+                                            <option value="">Select Wholesale Customer...</option>
+                                            <!-- Populated by JS -->
+                                        </select>
+                                    </div>
+                                    <div class="form-group flex-1">
+                                        <button type="button" class="btn-add-item" style="height:100%; width:100%"
+                                            onclick="window.location.href='../Customers/customers.html'">
+                                            <i class="fas fa-plus"></i> New Customer
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="customerDueInfo" class="customer-info-bar" style="display:none">
+                                    <span>Current Due: <strong id="customerCurrentDue">$0.00</strong></span>
+                                    <span>Credit Limit: <strong id="customerCreditLimit">$0.00</strong></span>
+                                </div>
+                            </div>
+
+                            <div class="form-section">
+                                <div class="section-header">
+                                    <label>Add Bulk Products</label>
+                                    <div class="product-actions">
+                                        <button type="button" class="btn-add-item" id="addItemBtn">
+                                            <i class="fas fa-plus"></i> Add Line
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="items-table-header wholesale-grid">
+                                    <div class="col-prod">Product</div>
+                                    <div class="col-qty">Min Qty</div>
+                                    <div class="col-qty">Qty</div>
+                                    <div class="col-price">Wholesale Price</div>
+                                    <div class="col-total">Total</div>
+                                    <div class="col-action"></div>
+                                </div>
+                                <div class="bill-items-container" id="billItemsContainer">
+                                    <!-- Dynamic Rows -->
+                                </div>
+                            </div>
+
+                            <div class="billing-footer">
+                                <div class="payment-method">
+                                    <label>Wholesale Payment Status</label>
+                                    <div class="method-options">
+                                        <label class="radio-opt">
+                                            <input type="radio" name="paymentStatus" value="Paid" checked>
+                                            <span class="radio-custom"><i class="fas fa-check-circle"></i> Fully
+                                                Paid</span>
+                                        </label>
+                                        <label class="radio-opt">
+                                            <input type="radio" name="paymentStatus" value="Pending">
+                                            <span class="radio-custom"><i class="fas fa-clock"></i> Pending
+                                                (Credit)</span>
+                                        </label>
+                                        <label class="radio-opt">
+                                            <input type="radio" name="paymentStatus" value="Partial" id="partialOption">
+                                            <span class="radio-custom"><i class="fas fa-adjust"></i> Partial
+                                                Payment</span>
+                                        </label>
+                                    </div>
+                                    <div id="partialPaymentInput" class="form-group"
+                                        style="display:none; margin-top: 1rem;">
+                                        <label>Amount Paid Now</label>
+                                        <input type="number" id="paidAmount" value="0" min="0" step="0.01">
+                                    </div>
+                                </div>
+
+                                <div class="summary-box">
+                                    <div class="summary-line">
+                                        <span>Subtotal</span>
+                                        <span id="billSubtotal">$0.00</span>
+                                    </div>
+                                    <div class="summary-line">
+                                        <span>Bulk Discount (%)</span>
+                                        <input type="number" id="billDiscount" value="0" min="0" max="100">
+                                    </div>
+                                    <div class="summary-line grand-total">
+                                        <span>Grand Total</span>
+                                        <span id="billGrandTotal">$0.00</span>
+                                    </div>
+                                    <div class="summary-line remaining-due" id="remainingDueLine" style="display:none">
+                                        <span>Balance Due</span>
+                                        <span id="billBalanceDue"
+                                            style="color: #ef4444; font-weight: bold;">$0.00</span>
+                                    </div>
+                                    <button type="submit" class="btn-generate">
+                                        <i class="fas fa-file-invoice"></i> Generate Wholesale Invoice
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <!-- Wholesale Order History View -->
+                <section id="wholesaleHistoryView" class="view-section">
+                    <div class="history-container">
+                        <div class="history-card">
+                            <div class="card-header">
+                                <h2><i class="fas fa-history"></i> Wholesale Order History</h2>
+                                <div class="search-box">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" id="orderSearch" placeholder="Search by Invoice or Customer...">
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="wholesale-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Invoice #</th>
+                                            <th>Date</th>
+                                            <th>Customer</th>
+                                            <th>Total</th>
+                                            <th>Due</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="wholesaleHistoryTableBody">
+                                        <!-- Populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+        </div>
+    </main>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script src="../Shared/global-settings.js"></script>
+    <script src="wholesale-sales.js"></script>
+    <script>
+        window.addEventListener('load', function () {
+            var loader = document.getElementById('pageLoader');
+            if (loader) {
+                setTimeout(function () {
+                    loader.classList.add('fade-out');
+                    setTimeout(function () { if (loader.parentNode) loader.remove(); }, 600);
+                }, 500);
+            }
+        });
+    </script>
+</body>
+
+</html>

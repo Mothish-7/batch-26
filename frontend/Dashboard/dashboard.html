@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - SZA GLOBAL Management</title>
+    <title>Admin Dashboard - IMS GLOBAL Management</title>
     <link rel="stylesheet" href="dashboard.css">
     <link rel="stylesheet" href="../Shared/sidebar.css">
     <link rel="stylesheet" href="../Shared/VoiceAgent/voice_agent.css">
@@ -84,9 +84,9 @@
             <div class="sza-globe-logo big">
                 <div class="globe-inner"></div>
                 <div class="globe-ring"></div>
-                <span class="logo-text-center">SZA</span>
+                <span class="logo-text-center">IMS</span>
             </div>
-            <div class="loader-text">SZA GLOBAL</div>
+            <div class="loader-text">IMS GLOBAL</div>
         </div>
     </div>
 
@@ -347,9 +347,9 @@
                     <div style="text-align: center; padding: 20px;">
                         <div class="sza-globe-logo" style="margin: 0 auto 10px;">
                             <div class="globe-inner" style="width: 24px; height: 24px;"></div>
-                            <span class="logo-text-center" style="font-size: 8px;">SZA</span>
+                            <span class="logo-text-center" style="font-size: 8px;">IMS</span>
                         </div>
-                        <p style="font-size: 14px; color: #a0aec0;">SZA</p>
+                        <p style="font-size: 14px; color: #a0aec0;">IMS</p>
                         <button onclick="location.href='dashboard.html'" style="margin-top: 20px; padding: 8px 16px; background: #4299e1; color: white; border: none; border-radius: 4px; cursor: pointer;">
                             Dashboard
                         </button>
@@ -382,7 +382,7 @@
             }, 3000);
 
             setTimeout(() => {
-                if (typeof initDashboard === 'function') initDashboard();
+                if (typeof initializeDashboard === 'function') initializeDashboard();
             }, 200);
         });
     </script>
@@ -394,7 +394,7 @@
     <!-- Dashboard JS -->
     <script src="dashboard.js?v=4.0"></script>
     <!-- Voice Agent JS -->
-    <script src="../Shared/VoiceAgent/voice_agent.js"></script>
+    <script src="../Shared/VoiceAgent/voice_agent.js?v=1.1"></script>
 </body>
 
 </html>

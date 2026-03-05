@@ -58,7 +58,16 @@ if ($number === 'all') {
             }
         }
 
+
         if ($successCount > 0) {
+            // Log successful bulk sends (summary)
+            try {
+                $stmt = $pdo->prepare("INSERT INTO whatsapp_logs (company_id, customer_phone, message_content, status, created_at) VALUES (?, 'BULK', ?, 'success', NOW())");
+                $stmt->execute([$companyId, $message]);
+            } catch (Exception $e) {
+                // Ignore logging error
+            }
+
             $msg = "Sent to $successCount customers.";
             if ($failCount > 0) $msg .= " Failed for $failCount.";
             echo json_encode(['status' => 'success', 'message' => $msg, 'errors' => $errors]);
@@ -74,7 +83,19 @@ if ($number === 'all') {
 
 } else {
     // Single Send
+    $customerName = $input['name'] ?? null; // Get customer name if provided
     $result = WhatsAppHelper::sendMessage($number, $message);
+
+    // Log the attempt
+    try {
+        $status = ($result && isset($result['status']) && $result['status'] === 'success') ? 'success' : 'failed';
+        $errorMsg = ($status === 'failed' && isset($result['message'])) ? $result['message'] : null;
+
+        $stmt = $pdo->prepare("INSERT INTO whatsapp_logs (company_id, customer_name, customer_phone, message_content, status, error_message, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())");
+        $stmt->execute([$companyId, $customerName, $number, $message, $status, $errorMsg]);
+    } catch (Exception $e) {
+        error_log("Failed to log WhatsApp message: " . $e->getMessage());
+    }
 
     if ($result && isset($result['status']) && $result['status'] === 'success') {
         echo json_encode(['status' => 'success', 'message' => 'Message sent successfully']);
@@ -94,3 +115,4 @@ if ($number === 'all') {
         echo json_encode(['status' => 'error', 'message' => $errorMsg]);
     }
 }
+

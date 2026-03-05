@@ -4,30 +4,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Billing Dashboard - SZA GLOBAL</title>
+    <title>Billing Dashboard - IMS GLOBAL</title>
     <link rel="stylesheet" href="../Shared/sidebar.css">
-    <link rel="stylesheet" href="user-dashboard.css">
+    <link rel="stylesheet" href="user-dashboard.css?v=7.2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- QR/Barcode Scanner Library -->
-    <script src="https://unpkg.com/html5-qrcode"></script>
+    <!-- QR/Barcode Scanner Library (Specific version for stability) -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
 
 <body class="light-theme">
-    <!-- Page Loader -->
-    <div id="pageLoader" class="page-loader">
-        <div class="loader-brand-frame">
-            <div class="sza-globe-logo big">
-                <div class="globe-inner"></div>
-                <div class="globe-ring"></div>
-                <span class="logo-text-center">SZA</span>
-            </div>
-            <div class="loader-text">SZA GLOBAL</div>
+    <!-- Minimal POS Sidebar -->
+    <aside class="pos-sidebar">
+        <div class="sidebar-brand">
+            <span class="logo-ims">IMS</span>
+            <span class="logo-label">RETAIL POS</span>
         </div>
-    </div>
-
-    <!-- Sidebar Loading Placeholder (Managed by JS) -->
-    <div id="sidebarPlaceholder"></div>
+        <nav class="pos-nav">
+            <a href="#" class="pos-nav-item active" onclick="switchView('dashboard')">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="pos-nav-item" onclick="switchView('createBill')">
+                <i class="fas fa-plus-circle"></i>
+                <span>New Sale</span>
+            </a>
+            <a href="#" class="pos-nav-item" onclick="switchView('returnView')">
+                <i class="fas fa-undo"></i>
+                <span>Return / Refund</span>
+            </a>
+            <a href="#" class="pos-nav-item" onclick="switchView('history')">
+                <i class="fas fa-history"></i>
+                <span>Today's Sales</span>
+            </a>
+            <a href="#" class="pos-nav-item" onclick="switchView('shiftSummaryView')">
+                <i class="fas fa-chart-pie"></i>
+                <span>Shift Summary</span>
+            </a>
+        </nav>
+        <div class="pos-sidebar-footer">
+            <button class="pos-logout-btn" onclick="handleLogout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
 
     <!-- Main Content -->
     <main class="main-content">
@@ -99,17 +120,20 @@
                 <div class="recent-transactions-dashboard">
                     <div class="section-header">
                         <h2>Recent Transactions</h2>
-                        <button class="view-all-link" onclick="switchView('history')">View All</button>
+                        <div class="header-actions">
+                            <button class="btn-refresh-dashboard" onclick="loadDashboardData()" title="Refresh Data">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                            <button class="view-all-link" onclick="switchView('history')">View All</button>
+                        </div>
                     </div>
                     <div class="table-card">
                         <table class="history-table">
                             <thead>
                                 <tr>
-                                    <th>Invoice #</th>
-                                    <th>Customer</th>
-                                    <th>Phone</th>
                                     <th>Total</th>
                                     <th>Time</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody id="dashboardRecentTable">
@@ -130,13 +154,23 @@
                         </div>
                         <form id="billingForm">
                             <div class="form-section">
-                                <label>Customer Details</label>
-                                <div class="form-row">
-                                    <div class="form-group flex-2">
-                                        <input type="text" id="customerName" placeholder="Customer Name" required>
-                                    </div>
-                                    <div class="form-group flex-1">
-                                        <input type="tel" id="customerPhone" placeholder="Phone Number">
+                                <div class="customer-toggle-row">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="walkInToggle" checked>
+                                        <span class="toggle-slider"></span>
+                                        <span class="toggle-label">Walk-in Customer</span>
+                                    </label>
+                                </div>
+                                <div id="customerDetailsWrapper" class="customer-details-wrapper hidden">
+                                    <label>Customer Details</label>
+                                    <div class="form-row">
+                                        <div class="form-group flex-2">
+                                            <input type="text" id="customerName" placeholder="Customer Name"
+                                                value="Walk-in Customer">
+                                        </div>
+                                        <div class="form-group flex-1">
+                                            <input type="tel" id="customerPhone" placeholder="Phone Number">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -156,6 +190,7 @@
                                 <div class="items-table-header">
                                     <div class="col-prod">Product</div>
                                     <div class="col-qty">Qty</div>
+                                    <div class="col-stock">Stock</div>
                                     <div class="col-price">Price</div>
                                     <div class="col-total">Total</div>
                                     <div class="col-action"></div>
@@ -213,27 +248,64 @@
                 </div>
             </section>
 
-            <!-- Billing History View -->
+            <!-- Return / Refund View -->
+            <section id="returnView" class="view-section">
+                <div class="billing-container">
+                    <div class="billing-form-card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-undo"></i> Product Return / Refund</h2>
+                        </div>
+                        <div class="form-section">
+                            <div class="search-box-large">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="returnOrderSearch"
+                                    placeholder="Search Invoice # or Customer Phone...">
+                                <button type="button" class="btn-search-order"
+                                    onclick="searchOrderForReturn()">Search</button>
+                            </div>
+                        </div>
+                        <div id="returnOrderDetails" class="return-details-container hidden">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Today's Sales (Updated History) -->
             <section id="historyView" class="view-section">
                 <div class="history-container">
                     <div class="card-header">
-                        <h2><i class="fas fa-history"></i> Billing History</h2>
-                        <div class="search-box">
-                            <i class="fas fa-search"></i>
-                            <input type="text" id="historySearch" placeholder="Search by Invoice # or Customer...">
+                        <h2><i class="fas fa-history"></i> Sales & Transaction History</h2>
+                        <div class="history-filters sales-filters">
+                            <div class="search-box-pill">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="historySearch" placeholder="Search invoices...">
+                            </div>
+                            <button class="filter-btn active" onclick="applySalesFilter('today')">Today</button>
+                            <button class="filter-btn" onclick="applySalesFilter('1h')">Last 1 Hour</button>
+                            <button class="filter-btn" onclick="applySalesFilter('24h')">Last 24 Hours</button>
+                            <button class="filter-btn" onclick="applySalesFilter('1w')">Last 1 Week</button>
+                            <button class="filter-btn" onclick="applySalesFilter('1m')">Last 1 Month</button>
+                            <div class="custom-range-selector">
+                                <input type="date" id="historyDateStart" onchange="applySalesFilter('custom')">
+                                <span>to</span>
+                                <input type="date" id="historyDateEnd" onchange="applySalesFilter('custom')">
+                            </div>
                         </div>
+                    </div>
+                    <div class="history-stats">
+                        <div class="h-stat">Total: <span id="historyTotalSales">$0.00</span></div>
+                        <div class="h-stat">Count: <span id="historyTotalCount">0</span></div>
                     </div>
                     <div class="table-card">
                         <table class="history-table">
                             <thead>
                                 <tr>
                                     <th>Invoice #</th>
-                                    <th>Date</th>
+                                    <th>Date & Time</th>
                                     <th>Customer</th>
-                                    <th>Phone</th>
                                     <th>Items</th>
                                     <th>Total</th>
-                                    <th>Method</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
@@ -241,6 +313,90 @@
                                 <!-- Generated bills -->
                             </tbody>
                         </table>
+                    </div>
+
+                    <!-- Refund History Sub-section -->
+                    <div class="card-header" style="margin-top: 3rem;">
+                        <h2><i class="fas fa-undo"></i> Refund History</h2>
+                        <div class="history-filters refund-filters">
+                            <button class="filter-btn active" onclick="applyRefundFilter('today')">Today</button>
+                            <button class="filter-btn" onclick="applyRefundFilter('1h')">Last 1 Hour</button>
+                            <button class="filter-btn" onclick="applyRefundFilter('24h')">Last 24 Hours</button>
+                            <button class="filter-btn" onclick="applyRefundFilter('1w')">Last 1 Week</button>
+                            <button class="filter-btn" onclick="applyRefundFilter('1m')">Last 1 Month</button>
+                            <div class="custom-range-selector">
+                                <input type="date" id="refundDateStart" onchange="applyRefundFilter('custom')">
+                                <span>to</span>
+                                <input type="date" id="refundDateEnd" onchange="applyRefundFilter('custom')">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="history-stats refund-stats">
+                        <div class="h-stat">Total Refunded: <span id="refundTotalAmount">$0.00</span></div>
+                        <div class="h-stat">Count: <span id="refundTotalCount">0</span></div>
+                    </div>
+                    <div class="table-card">
+                        <table class="history-table refund-history-table">
+                            <thead>
+                                <tr>
+                                    <th>Refund ID</th>
+                                    <th>Invoice #</th>
+                                    <th>Date & Time</th>
+                                    <th>Product</th>
+                                    <th>Qty</th>
+                                    <th>Refunded</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="refundHistoryTableBody">
+                                <!-- Refund history -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Shift Summary View -->
+            <section id="shiftSummaryView" class="view-section">
+                <div class="billing-container">
+                    <div class="shift-summary-card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-chart-pie"></i> Shift Summary</h2>
+                            <span class="session-time" id="sessionStartTime">Started: --:--</span>
+                        </div>
+                        <div class="shift-stats-grid">
+                            <div class="shift-stat-box">
+                                <label>Total Sales</label>
+                                <span class="value" id="shiftTotalSales">$0.00</span>
+                            </div>
+                            <div class="shift-stat-box">
+                                <label>Net Profit (Est)</label>
+                                <span class="value" id="shiftNetProfit">$0.00</span>
+                            </div>
+                            <div class="shift-stat-box">
+                                <label>Transactions</label>
+                                <span class="value" id="shiftCount">0</span>
+                            </div>
+                        </div>
+                        <div class="payment-breakdown">
+                            <h3>Payment Mode Breakdown</h3>
+                            <div class="p-row">
+                                <span class="p-label"><i class="fas fa-money-bill-wave"></i> Cash</span>
+                                <span class="p-value" id="shiftCashTotal">$0.00</span>
+                            </div>
+                            <div class="p-row">
+                                <span class="p-label"><i class="fas fa-mobile-alt"></i> UPI/Online</span>
+                                <span class="p-value" id="shiftUPITotal">$0.00</span>
+                            </div>
+                            <div class="p-row">
+                                <span class="p-label"><i class="fas fa-credit-card"></i> Card</span>
+                                <span class="p-value" id="shiftCardTotal">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="shift-footer">
+                            <button class="btn-print-summary" onclick="window.print()"><i class="fas fa-print"></i>
+                                Print Shift Report</button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -257,7 +413,11 @@
             <div class="scanner-body">
                 <div id="reader"></div>
                 <div class="scan-feedback"></div>
-                <p class="scanner-hint">Position the barcode within the frame to scan</p>
+                <div class="scanner-controls">
+                    <button type="button" id="resetScannerBtn" class="scanner-btn secondary"><i class="fas fa-sync"></i>
+                        Reset Camera</button>
+                    <p class="scanner-hint">Position the barcode within the frame to scan</p>
+                </div>
             </div>
         </div>
     </div>
@@ -268,7 +428,8 @@
     <!-- Print Area -->
     <div id="print-receipt-area"></div>
 
-    <script src="user-dashboard.js"></script>
+    <script src="../Shared/global-settings.js?v=7.2"></script>
+    <script src="user-dashboard.js?v=7.2"></script>
     <script>
         // Fail-safe Loader Removal
         window.addEventListener('load', function () {
@@ -289,7 +450,7 @@
             }
         }, 3000);
     </script>
-    <script src="../Shared/global-settings.js?v=2.0"></script>
+
 </body>
 
 </html>

@@ -29,6 +29,13 @@ try {
         $hash = password_hash($data['new_password'], PASSWORD_DEFAULT);
         $stmtPw = $pdo->prepare("UPDATE users SET password = ? WHERE user_id = ?");
         $stmtPw->execute([$hash, $userId]);
+
+        // Sync to account_security table (User's specific requirement)
+        $stmtSec = $pdo->prepare("INSERT INTO account_security (user_id, change_password) 
+                                 VALUES (?, ?) 
+                                 ON DUPLICATE KEY UPDATE 
+                                 change_password = VALUES(change_password)");
+        $stmtSec->execute([$userId, 'Password Updated']); // User requested "change password only store"
     }
 
     // 2. Security Settings (2FA, Timeout)

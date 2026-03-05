@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit & Payments - IMS GLOBAL</title>
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="../Dashboard/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .due-warning {
+            background: #fffbeb;
+            border: 1px solid #fef3c7;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: #92400e;
+        }
+        .payment-method-badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            background: #f1f5f9;
+        }
+    </style>
+</head>
+<body class="light-theme">
+    <div id="sidebarPlaceholder"></div>
+
+    <main class="main-content">
+        <header class="dashboard-header">
+            <div class="welcome-section">
+                <h1>Credit & Payments</h1>
+                <p>Track wholesale dues and record payments</p>
+            </div>
+            <div class="header-actions">
+                <button class="action-btn primary" id="recordPaymentBtn">
+                    <i class="fas fa-hand-holding-usd"></i> Record New Payment
+                </button>
+            </div>
+        </header>
+
+        <div class="due-warning">
+            <i class="fas fa-exclamation-triangle fa-2x"></i>
+            <div>
+                <strong>Pending Receivables</strong><br>
+                Review and follow up with customers who have outstanding balances.
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="card-header">
+                <h2>Recent Payment History</h2>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Invoice #</th>
+                        <th>Amount Paid</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="paymentTableBody">
+                    <!-- Dynamic Rows -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Record Payment Modal -->
+    <div id="paymentModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 450px">
+            <div class="modal-header">
+                <h2>Record Customer Payment</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="paymentForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Select Customer</label>
+                        <select id="payCustomer" required>
+                            <option value="">Choose Customer...</option>
+                        </select>
+                    </div>
+                    <div id="dueDisplay" class="customer-info-bar" style="display:none; margin-bottom:1rem; padding:0.5rem; background:#f0f9ff; border-radius:5px">
+                        Current Outstanding: <strong id="outstandingAmt">$0.00</strong>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Amount</label>
+                        <input type="number" id="payAmount" required min="1" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select id="payMethod">
+                            <option value="Cash">Cash</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                            <option value="Check">Check</option>
+                            <option value="UPI">UPI / Digital</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Linked Invoice # (Optional)</label>
+                        <input type="text" id="payInvoice" placeholder="e.g. WHO-12345">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="paymentCancel">Cancel</button>
+                    <button type="submit" class="btn-primary">Record Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script src="../Shared/global-settings.js"></script>
+    <script src="payments.js"></script>
+</body>
+</html>

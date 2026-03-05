@@ -36,13 +36,13 @@ class VoiceAgent {
     }
 
     checkIntro() {
-        const hasIntroduced = localStorage.getItem('sza_voice_intro_done_v3');
+        const hasIntroduced = localStorage.getItem('IMS_voice_intro_done_v3');
         if (!hasIntroduced) {
             setTimeout(() => {
                 this.showPanel();
                 this.speak("Welcome Admin. I am IMS. Say IMS to start.");
             }, 1500);
-            localStorage.setItem('sza_voice_intro_done_v3', 'true');
+            localStorage.setItem('IMS_voice_intro_done_v3', 'true');
         }
     }
 
@@ -60,11 +60,15 @@ class VoiceAgent {
         this.panel.innerHTML = `
             <div class="voice-header">
                 <div class="voice-avatar"><i class="fas fa-robot"></i></div>
-                <div class="voice-title">IMS Assistant</div>
+                <div class="voice-title">IMS Assistant <small style="font-size: 10px; opacity: 0.5; margin-left: 5px;">v1.1</small></div>
                 <div class="voice-state-badge" id="voiceStateBadge">Standby</div>
             </div>
             <div class="voice-content" id="voiceContent">
-                <div class="agent-message">Say "IMS" to start...</div>
+                <div class="agent-message">Say "IMS" or type below...</div>
+            </div>
+            <div class="voice-input-area">
+                <input type="text" id="voiceTextInput" placeholder="Type a command..." class="voice-text-input">
+                <button id="voiceSendBtn" class="voice-send-btn"><i class="fas fa-paper-plane"></i></button>
             </div>
         `;
 
@@ -79,12 +83,32 @@ class VoiceAgent {
 
         this.contentArea = document.getElementById('voiceContent');
         this.stateBadge = document.getElementById('voiceStateBadge');
+        this.textInput = document.getElementById('voiceTextInput');
+        this.sendBtn = document.getElementById('voiceSendBtn');
+
+        if (this.sendBtn) {
+            this.sendBtn.onclick = () => this.handleManualInput();
+        }
+        if (this.textInput) {
+            this.textInput.onkeypress = (e) => {
+                if (e.key === 'Enter') this.handleManualInput();
+            };
+        }
+    }
+
+    handleManualInput() {
+        const text = this.textInput.value.trim();
+        if (!text) return;
+        this.textInput.value = '';
+        this.handleInput(text);
     }
 
     // --- SPEECH RECOGNITION ---
     initSpeechRecognition() {
         if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-            this.addMessage("Voice control not supported.", 'agent');
+            console.warn("Speech Recognition not supported in this browser.");
+            // We don't add "Voice control not supported" message anymore 
+            // since we have a text fallback.
             return;
         }
 
@@ -117,7 +141,9 @@ class VoiceAgent {
             }
         };
 
-        try { this.recognition.start(); } catch (e) { }
+        if (this.recognition) {
+            try { this.recognition.start(); } catch (e) { }
+        }
     }
 
     // --- STATE MANAGEMENT ---
@@ -220,6 +246,9 @@ class VoiceAgent {
         this.updateState(this.STATES.PROCESSING);
         const loadingId = this.addMessage('Thinking...', 'agent-loading');
 
+        console.log(`[VoiceAgent] Processing Command: ${text}`);
+        console.log(`[VoiceAgent] API Endpoint: ${this.apiEndpoint}`);
+
         try {
             const response = await fetch(this.apiEndpoint, {
                 method: 'POST',
@@ -227,8 +256,19 @@ class VoiceAgent {
                 body: JSON.stringify({ command: text })
             });
 
+            console.log(`[VoiceAgent] Response Status: ${response.status}`);
+
             this.removeMessage(loadingId);
-            const data = await response.json();
+            const textResponse = await response.text();
+            console.log(`[VoiceAgent] Raw Response: ${textResponse}`);
+
+            let data;
+            try {
+                data = JSON.parse(textResponse);
+            } catch (e) {
+                console.error(`[VoiceAgent] JSON Parse Error: ${e.message}`);
+                throw new Error("Invalid server response format");
+            }
 
             if (data.status === 'requires_confirmation') {
                 this.updateState(this.STATES.CONFIRMING);
@@ -304,8 +344,9 @@ class VoiceAgent {
             const name = finalData.name;
             const price = finalData.price || 0;
             const qty = finalData.quantity || 0;
+            const cat = finalData.category || 'General';
 
-            const fullCommand = `add product ${name} price ${price} quantity ${qty}`;
+            const fullCommand = `add product ${name} price ${price} quantity ${qty} category ${cat}`;
             this.processCommand(fullCommand);
         }
     }
@@ -352,7 +393,7 @@ class VoiceAgent {
         this.context.pendingIntent = null;
 
         if (data.status === 'success') {
-            if (typeof window.initDashboard === 'function') setTimeout(() => window.initDashboard(), 1500);
+            if (typeof window.initializeDashboard === 'function') setTimeout(() => window.initializeDashboard(), 1500);
         }
         this.updateState(this.STATES.STANDBY);
     }
@@ -391,26 +432,22 @@ class VoiceAgent {
             // Except if finalizing action -> STANDBY.
 
             // We can check if context exists (pendingIntent). If so -> LISTENING/CONFIRMING/FILLING
-            if (this.context.pendingIntent) {
-                // Restore state based on intent status
-                if (this.context.missingFields.length > 0) this.updateState('FILLING_SLOTS');
-                else this.updateState(this.STATES.CONFIRMING);
+            if (this.recognition) {
+                if (this.context.pendingIntent) {
+                    // Restore state based on intent status
+                    if (this.context.missingFields.length > 0) this.updateState('FILLING_SLOTS');
+                    else this.updateState(this.STATES.CONFIRMING);
 
-                // Restart mic
-                try { this.recognition.start(); } catch (e) { }
-            } else {
-                // Standby or Listening?
-                // If we just said "Yes Admin", we want LISTENING.
-                // If we just said "Product added", we want STANDBY.
-
-                if (text.includes("how can I assist") || text.includes("What is the")) {
-                    this.updateState(this.STATES.LISTENING);
+                    // Restart mic
                     try { this.recognition.start(); } catch (e) { }
                 } else {
-                    this.updateState(this.STATES.STANDBY);
-                    // Background listening handled by onend of recognition... 
-                    // but we stopped it. So manually restart.
-                    try { this.recognition.start(); } catch (e) { }
+                    if (text.includes("how can I assist") || text.includes("What is the")) {
+                        this.updateState(this.STATES.LISTENING);
+                        try { this.recognition.start(); } catch (e) { }
+                    } else {
+                        this.updateState(this.STATES.STANDBY);
+                        try { this.recognition.start(); } catch (e) { }
+                    }
                 }
             }
         };

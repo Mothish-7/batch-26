@@ -46,6 +46,45 @@ try {
     $startDate = $startOfWeek->format('Y-m-d H:i:s');
     $endDate = $endOfWeek->format('Y-m-d H:i:s');
 
+    $reportType = $_GET['type'] ?? 'all'; // all, retail, wholesale, due
+
+    if ($reportType === 'due') {
+        // Special report for Dues
+        $stmtDue = $pdo->prepare("
+            SELECT name, phone, type, credit_limit, current_due, updated_at
+            FROM customers
+            WHERE LOWER(company_id) = LOWER(?) AND current_due > 0
+            ORDER BY current_due DESC
+        ");
+        $stmtDue->execute([$companyId]);
+        $dueCustomers = $stmtDue->fetchAll();
+
+        $stmtStats = $pdo->prepare("
+            SELECT SUM(current_due) as total_receivables, COUNT(*) as overdue_count
+            FROM customers
+            WHERE LOWER(company_id) = LOWER(?) AND current_due > 0
+        ");
+        $stmtStats->execute([$companyId]);
+        $dueStats = $stmtStats->fetch();
+
+        sendResponse([
+            'type' => 'due',
+            'customers' => $dueCustomers,
+            'summary' => [
+                'totalReceivables' => (float)$dueStats['total_receivables'],
+                'overdueCount' => (int)$dueStats['overdue_count']
+            ]
+        ]);
+        exit();
+    }
+
+    $typeFilter = "";
+    $params = [$companyId, $startDate, $endDate];
+    if (in_array(strtolower($reportType), ['retail', 'wholesale'])) {
+        $typeFilter = " AND LOWER(order_type) = LOWER(?) ";
+        $params = [$companyId, $reportType, $startDate, $endDate];
+    }
+
     // 1. Weekly Summary Stats
     $stmt = $pdo->prepare("
         SELECT 
@@ -53,44 +92,53 @@ try {
             IFNULL(SUM(grand_total), 0) as total_revenue,
             IFNULL(AVG(grand_total), 0) as avg_order_value
         FROM orders 
-        WHERE LOWER(company_id) = LOWER(?) AND created_at BETWEEN ? AND ?
+        WHERE LOWER(company_id) = LOWER(?) $typeFilter AND created_at BETWEEN ? AND ?
     ");
-    $stmt->execute([$companyId, $startDate, $endDate]);
+    $stmt->execute($params);
     $summary = $stmt->fetch();
 
-    // 2. Total Purchase Orders
+    // 2. Total Purchase Orders (Only for 'all' or 'wholesale' approx)
     $totalPO = 0;
-    try {
-        $stmtPO = $pdo->prepare("
-            SELECT COUNT(*) as total_po
-            FROM purchase_orders
-            WHERE LOWER(company_id) = LOWER(?) AND created_at BETWEEN ? AND ?
-        ");
-        $stmtPO->execute([$companyId, $startDate, $endDate]);
-        $totalPO = $stmtPO->fetch()['total_po'] ?? 0;
-    } catch (Exception $e) {
-        $totalPO = 0;
+    if ($reportType === 'all' || $reportType === 'wholesale') {
+        try {
+            $stmtPO = $pdo->prepare("
+                SELECT COUNT(*) as total_po
+                FROM purchase_orders
+                WHERE LOWER(company_id) = LOWER(?) AND created_at BETWEEN ? AND ?
+            ");
+            $stmtPO->execute([$companyId, $startDate, $endDate]);
+            $totalPO = $stmtPO->fetch()['total_po'] ?? 0;
+        } catch (Exception $e) { $totalPO = 0; }
     }
 
     // 3. Weekly Sales Breakdown
     $stmtBreakdown = $pdo->prepare("
         SELECT DATE(created_at) as sale_date, COUNT(*) as order_count, SUM(grand_total) as daily_revenue
         FROM orders
-        WHERE LOWER(company_id) = LOWER(?) AND created_at BETWEEN ? AND ?
+        WHERE LOWER(company_id) = LOWER(?) $typeFilter AND created_at BETWEEN ? AND ?
         GROUP BY DATE(created_at)
         ORDER BY sale_date ASC
     ");
-    $stmtBreakdown->execute([$companyId, $startDate, $endDate]);
+    $stmtBreakdown->execute($params);
     $breakdown = $stmtBreakdown->fetchAll();
 
     // 4. Payment Method Summary
+    $payParams = $params;
+    $innerParams = [$companyId];
+    if ($typeFilter) $innerParams[] = $reportType;
+    $innerParams[] = $startDate;
+    $innerParams[] = $endDate;
+    
+    $mergedParams = array_merge($payParams, $innerParams);
+
     $stmtPayment = $pdo->prepare("
-        SELECT payment_method, COUNT(*) as count, (COUNT(*) * 100.0 / (SELECT COUNT(*) FROM orders WHERE LOWER(company_id) = LOWER(?) AND created_at BETWEEN ? AND ?)) as percentage
+        SELECT payment_method, COUNT(*) as count, 
+        (COUNT(*) * 100.0 / (SELECT COUNT(*) FROM orders WHERE LOWER(company_id) = LOWER(?) $typeFilter AND created_at BETWEEN ? AND ?)) as percentage
         FROM orders
-        WHERE LOWER(company_id) = LOWER(?) AND created_at BETWEEN ? AND ?
+        WHERE LOWER(company_id) = LOWER(?) $typeFilter AND created_at BETWEEN ? AND ?
         GROUP BY payment_method
     ");
-    $stmtPayment->execute([$companyId, $startDate, $endDate, $companyId, $startDate, $endDate]);
+    $stmtPayment->execute($mergedParams);
     $payments = $stmtPayment->fetchAll();
 
     // 5. Top Selling Items
@@ -99,12 +147,12 @@ try {
         FROM order_items oi
         JOIN orders o ON oi.order_id = o.order_id
         JOIN products p ON oi.product_id = p.id
-        WHERE LOWER(o.company_id) = LOWER(?) AND o.created_at BETWEEN ? AND ?
+        WHERE LOWER(o.company_id) = LOWER(?) $typeFilter AND o.created_at BETWEEN ? AND ?
         GROUP BY p.id
         ORDER BY total_qty DESC
         LIMIT 5
     ");
-    $stmtTopItems->execute([$companyId, $startDate, $endDate]);
+    $stmtTopItems->execute($params);
     $topItems = $stmtTopItems->fetchAll();
 
     // 6. Inventory Status
@@ -116,22 +164,24 @@ try {
     $stmtInv->execute([$companyId]);
     $inventory = $stmtInv->fetch();
 
-    // 7. Weekly Email Trigger Logic
+    // 7. Weekly Email Trigger Logic (only for 'all')
     $emailSent = false;
-    $notifiedThisWeek = isset($_SESSION['last_weekly_report']) && $_SESSION['last_weekly_report'] === $startOfWeek->format('Y-W');
-    
-    if (!empty($settings['notifications']['weeklyreports']) && !$notifiedThisWeek) {
-        $reportData = [
-            'totalRevenue' => (float)$summary['total_revenue'],
-            'totalOrders' => (int)$summary['total_orders'] + (int)$totalPO,
-            'topItem' => $topItems[0]['product_name'] ?? 'None'
-        ];
-        sendWeeklyReportEmail($adminEmail, $reportData);
-        $_SESSION['last_weekly_report'] = $startOfWeek->format('Y-W');
-        $emailSent = true;
+    if ($reportType === 'all') {
+        $notifiedThisWeek = isset($_SESSION['last_weekly_report']) && $_SESSION['last_weekly_report'] === $startOfWeek->format('Y-W');
+        if (!empty($settings['notifications']['weeklyreports']) && !$notifiedThisWeek) {
+            $reportEmailData = [
+                'totalRevenue' => (float)$summary['total_revenue'],
+                'totalOrders' => (int)$summary['total_orders'] + (int)$totalPO,
+                'topItem' => $topItems[0]['product_name'] ?? 'None'
+            ];
+            sendWeeklyReportEmail($adminEmail, $reportEmailData);
+            $_SESSION['last_weekly_report'] = $startOfWeek->format('Y-W');
+            $emailSent = true;
+        }
     }
 
     sendResponse([
+        'reportType' => $reportType,
         'weekRange' => [
             'start' => $startOfWeek->format('M d'),
             'end' => $endOfWeek->format('M d')

@@ -38,6 +38,9 @@ function initializeAddProduct() {
         // 5. Setup category dropdown
         setupCategoryDropdown();
 
+        // 6. Setup pricing calculators
+        setupPricingCalculators();
+
         console.log('✅ Add Product page initialized successfully');
 
     } catch (error) {
@@ -114,9 +117,15 @@ function handleProductSubmit(adminEmail, currentUserEmail) {
             barcode: productData.barcode,
             category: productData.category,
             price: productData.price,
+            wholesale_price: productData.wholesale_price,
+            minimum_wholesale_qty: productData.minimum_wholesale_qty,
+            bulk_discount: productData.bulk_discount,
             quantity: productData.quantity,
             min_stock: productData.minStock,
-            description: productData.description
+            description: productData.description,
+            cost_price: productData.cost_price,
+            retail_profit_margin: productData.retail_profit_margin,
+            wholesale_profit_margin: productData.wholesale_profit_margin
         })
     })
         .then(response => response.json())
@@ -196,6 +205,8 @@ function showSuccessModal(product) {
                 <p><strong>Barcode:</strong> ${product.barcode || 'Generated from SKU'}</p>
                 <p><strong>Category:</strong> ${product.category}</p>
                 <p><strong>Price:</strong> ${window.formatCurrency(product.price)}</p>
+                <p><strong>Wholesale Price:</strong> ${window.formatCurrency(product.wholesale_price)}</p>
+                <p><strong>Bulk Discount:</strong> ${product.bulk_discount}%</p>
                 <p><strong>Quantity:</strong> ${product.quantity}</p>
             </div>
         `;
@@ -224,6 +235,12 @@ function getProductFormData() {
     }
 
     const productPrice = parseFloat(document.getElementById('productPrice').value) || 0;
+    const wholesalePrice = parseFloat(document.getElementById('wholesalePrice').value) || 0;
+    const costPrice = parseFloat(document.getElementById('costPrice').value) || 0;
+    const retailMargin = parseFloat(document.getElementById('retailMargin').value) || 0;
+    const wholesaleMargin = parseFloat(document.getElementById('wholesaleMargin').value) || 0;
+    const minWholesaleQty = parseInt(document.getElementById('minWholesaleQty').value) || 1;
+    const bulkDiscount = parseFloat(document.getElementById('bulkDiscount').value) || 0;
     const productQuantity = parseInt(document.getElementById('productQuantity').value) || 0;
     const productMinStock = parseInt(document.getElementById('productMinStock').value) || 10;
     const productDescription = document.getElementById('productDescription').value.trim();
@@ -237,6 +254,12 @@ function getProductFormData() {
         barcode: productBarcode,
         category: productCategory,
         price: productPrice,
+        wholesale_price: wholesalePrice,
+        cost_price: costPrice,
+        retail_profit_margin: retailMargin,
+        wholesale_profit_margin: wholesaleMargin,
+        minimum_wholesale_qty: minWholesaleQty,
+        bulk_discount: bulkDiscount,
         quantity: productQuantity,
         minStock: productMinStock,
         description: productDescription,
@@ -389,6 +412,58 @@ function setupStockPreview() {
     }
 }
 
+function setupPricingCalculators() {
+    const costInput = document.getElementById('costPrice');
+    const retailMarginInput = document.getElementById('retailMargin');
+    const wholesaleMarginInput = document.getElementById('wholesaleMargin');
+    const retailPriceInput = document.getElementById('productPrice');
+    const wholesalePriceInput = document.getElementById('wholesalePrice');
+
+    if (!costInput) return;
+
+    const calculatePrices = () => {
+        const cost = parseFloat(costInput.value) || 0;
+        const retailMargin = parseFloat(retailMarginInput.value) || 0;
+        const wholesaleMargin = parseFloat(wholesaleMarginInput.value) || 0;
+
+        if (cost > 0) {
+            if (retailMargin > 0) {
+                const retailPrice = cost * (1 + (retailMargin / 100));
+                retailPriceInput.value = retailPrice.toFixed(2);
+            }
+            if (wholesaleMargin > 0) {
+                const wholesalePrice = cost * (1 + (wholesaleMargin / 100));
+                wholesalePriceInput.value = wholesalePrice.toFixed(2);
+            }
+        }
+    };
+
+    // Auto-calculate margins if prices are entered manually
+    const calculateMargins = () => {
+        const cost = parseFloat(costInput.value) || 0;
+        const retailPrice = parseFloat(retailPriceInput.value) || 0;
+        const wholesalePrice = parseFloat(wholesalePriceInput.value) || 0;
+
+        if (cost > 0) {
+            if (retailPrice > 0) {
+                const retailMargin = ((retailPrice - cost) / cost) * 100;
+                retailMarginInput.value = retailMargin.toFixed(1);
+            }
+            if (wholesalePrice > 0) {
+                const wholesaleMargin = ((wholesalePrice - cost) / cost) * 100;
+                wholesaleMarginInput.value = wholesaleMargin.toFixed(1);
+            }
+        }
+    };
+
+    costInput.addEventListener('input', calculatePrices);
+    retailMarginInput.addEventListener('input', calculatePrices);
+    wholesaleMarginInput.addEventListener('input', calculatePrices);
+
+    retailPriceInput.addEventListener('input', calculateMargins);
+    wholesalePriceInput.addEventListener('input', calculateMargins);
+}
+
 function resetStockPreview() {
     const previewElement = document.getElementById('stockPreview');
     if (previewElement) {
@@ -396,11 +471,37 @@ function resetStockPreview() {
     }
 }
 
+
 function setupCategoryDropdown() {
     const categorySelect = document.getElementById('productCategory');
     const customCategoryDiv = document.getElementById('categoryCustom');
 
     if (categorySelect && customCategoryDiv) {
+        // Fetch categories dynamically
+        fetch('../../backend/get_categories.php')
+            .then(response => response.json())
+            .then(categories => {
+                if (Array.isArray(categories)) {
+                    // Keep the first "Select" option
+                    categorySelect.innerHTML = '<option value="">Select a category</option>';
+
+                    categories.forEach(cat => {
+                        if (cat === 'Other') return;
+                        const option = document.createElement('option');
+                        option.value = cat;
+                        option.textContent = cat;
+                        categorySelect.appendChild(option);
+                    });
+
+                    // Add Other option
+                    const otherOption = document.createElement('option');
+                    otherOption.value = 'other'; // Lowercase to match existing logic
+                    otherOption.textContent = 'Other (Custom)';
+                    categorySelect.appendChild(otherOption);
+                }
+            })
+            .catch(error => console.error('Error fetching categories:', error));
+
         categorySelect.addEventListener('change', function () {
             if (this.value === 'other') {
                 customCategoryDiv.style.display = 'block';
@@ -410,6 +511,7 @@ function setupCategoryDropdown() {
         });
     }
 }
+
 
 function setCurrentDate() {
     const dateField = document.getElementById('productDate');

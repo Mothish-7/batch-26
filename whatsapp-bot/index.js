@@ -17,6 +17,7 @@ const client = new Client({
     authStrategy: new LocalAuth(),
     puppeteer: {
         headless: true,
+        executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
         args: [
             '--no-sandbox',
             '--disable-setuid-sandbox',
@@ -43,6 +44,13 @@ client.on('ready', () => {
     isClientReady = true;
 });
 
+// Also set ready if messages are already coming through (sometimes 'ready' event delay)
+client.on('authenticated', () => {
+    console.log('WhatsApp Client is authenticated!');
+    // We don't set isClientReady to true here because ready event is better, 
+    // but we know we are logged in.
+});
+
 // Client Authenticated
 client.on('authenticated', () => {
     console.log('WhatsApp Client is authenticated!');
@@ -63,6 +71,10 @@ client.on('auth_failure', (msg) => {
 client.on('disconnected', (reason) => {
     console.log('Client was logged out', reason);
     isClientReady = false;
+    // Clear session to allow fresh login
+    fs.rm('.wwebjs_auth', { recursive: true, force: true }, (err) => {
+        if (err) console.error('Error clearing session:', err);
+    });
 });
 
 // Message handling
@@ -81,7 +93,14 @@ client.on('message', async msg => {
 });
 
 // Initialize Client
-client.initialize();
+client.initialize().catch(err => {
+    console.error('FAILED TO INITIALIZE WHATSAPP CLIENT:', err.message);
+    if (err.message.includes('ERR_INTERNET_DISCONNECTED')) {
+        console.error('ERROR: No internet connection detected. Please check your network and try again.');
+    } else {
+        console.error('Check your Chrome installation or internet connection.');
+    }
+});
 
 // API Endpoint to send messages
 app.post('/send-message', async (req, res) => {
@@ -104,33 +123,63 @@ app.post('/send-message', async (req, res) => {
             formattedNumber = '91' + formattedNumber;
         }
 
+        console.log(`Attempting to send message to: ${formattedNumber}`);
+
         // Check if number is registered on WhatsApp
-        const isRegistered = await client.getNumberId(formattedNumber);
+        // Some versions of wwebjs might fail on getNumberId if client is not fully synced
+        let isRegistered;
+        try {
+            isRegistered = await client.getNumberId(formattedNumber);
+        } catch (regError) {
+            console.error('Error checking registration:', regError);
+            return res.status(500).json({ status: 'error', message: 'Error verifying number registration', error: regError.toString() });
+        }
 
         if (!isRegistered) {
+            console.log(`Number ${formattedNumber} is not registered on WhatsApp.`);
             return res.status(404).json({ status: 'error', message: 'Number not registered on WhatsApp' });
         }
 
         const chatId = isRegistered._serialized;
 
-        const response = await client.sendMessage(chatId, message);
-        console.log(`Message sent to ${chatId}: ${message}`);
-        res.json({ status: 'success', response });
+        try {
+            const response = await client.sendMessage(chatId, message);
+            console.log(`Message sent to ${chatId}: ${message}`);
+            res.json({ status: 'success', response });
+        } catch (sendError) {
+            console.error('Error in client.sendMessage:', sendError);
+            res.status(500).json({ status: 'error', message: 'Failed to send message via WhatsApp Client', error: sendError.toString() });
+        }
     } catch (error) {
-        console.error('Error sending message:', error);
-        res.status(500).json({ status: 'error', message: 'Failed to send message', error: error.toString() });
+        console.error('Outer error sending message:', error);
+        res.status(500).json({ status: 'error', message: 'Internal server error', error: error.toString() });
     }
 });
 
 // API Endpoint to get messages (simple implementation)
 app.get('/messages', (req, res) => {
+    if (!fs.existsSync('whatsapp_messages.log')) {
+        return res.json({ status: 'success', count: 0, messages: [] });
+    }
     fs.readFile('whatsapp_messages.log', 'utf8', (err, data) => {
         if (err) {
             return res.status(500).json({ status: 'error', message: 'Could not read logs' });
         }
-        // Split by newline and filter empty
         const messages = data.split('\n').filter(line => line.trim() !== '');
-        res.json({ status: 'success', count: messages.length, messages: messages.slice(-50) }); // Return last 50
+        res.json({ status: 'success', count: messages.length, messages: messages.slice(-50) });
+    });
+});
+
+// API Endpoint to force logout/re-scan
+app.post('/logout', (req, res) => {
+    console.log('Logout requested...');
+    isClientReady = false;
+    client.logout().then(() => {
+        fs.rm('.wwebjs_auth', { recursive: true, force: true }, (err) => {
+            res.json({ status: 'success', message: 'Logged out. Please restart the server to see new QR code.' });
+        });
+    }).catch(err => {
+        res.status(500).json({ status: 'error', message: err.message });
     });
 });
 

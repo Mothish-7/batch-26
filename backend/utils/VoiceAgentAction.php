@@ -54,6 +54,8 @@ class VoiceAgentAction {
         // Or just use SKU? User asked for barcode to be generated.
         $barcode = rand(100000000000, 999999999999); 
         
+        // Quantity is now BIGINT in database, no need to cap at INT_MAX
+        
         $stmt = $this->pdo->prepare("INSERT INTO products (company_id, name, sku, barcode, category, price, quantity) VALUES (?, ?, ?, ?, ?, ?, ?)");
         $stmt->execute([$this->companyId, $name, $sku, $barcode, $category, $price, $quantity]);
         $id = $this->pdo->lastInsertId();

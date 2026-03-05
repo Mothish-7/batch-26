@@ -22,29 +22,29 @@
         }
 
         body.dark-theme {
-            --bg-page: #f1f5f9;
-            --bg-card: #ffffff;
-            --bg-card-glass: rgba(255, 255, 255, 0.8);
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --input-bg: #ffffff;
+            --bg-page: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-glass: rgba(30, 41, 59, 0.8);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --input-bg: #1e293b;
             --sidebar-bg: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
             --sidebar-header: #0f172a;
-            --shadow-color: rgba(0, 0, 0, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.3);
         }
 
         body.light-theme {
-            --bg-page: #f1f5f9;
+            --bg-page: #f8fafc;
             --bg-card: #ffffff;
-            --bg-card-glass: rgba(255, 255, 255, 0.8);
-            --text-main: #0f172a;
+            --bg-card-glass: rgba(255, 255, 255, 0.9);
+            --text-main: #1e293b;
             --text-muted: #64748b;
             --border-color: #e2e8f0;
             --input-bg: #ffffff;
-            --sidebar-bg: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
-            --sidebar-header: #0f172a;
-            --shadow-color: rgba(0, 0, 0, 0.1);
+            --sidebar-bg: #0f172a; /* Force dark sidebar in light mode too */
+            --sidebar-header: #111827;
+            --shadow-color: rgba(0, 0, 0, 0.05);
         }
 
         body {
@@ -139,44 +139,79 @@
     }
 
     /**
-     * Load and apply settings
+     * Apply settings from session data to the UI
+     */
+    function applySettingsFromSession(session, animate) {
+        const settings = session.settings || {};
+        const display = settings.display || {};
+
+        // Apply Theme
+        const theme = display.theme || 'dark';
+        applyTheme(theme, animate);
+
+        // Store for easy access
+        window.imsSettings = {
+            currency: display.currency || 'USD',
+            itemsPerPage: display.items_per_page || 25,
+            language: display.language || 'en',
+            dateFormat: display.date_format || 'MM/DD/YYYY',
+            theme: display.theme || 'dark'
+        };
+
+        // Apply Currency
+        updateCurrencyDisplay(window.imsSettings.currency);
+        updateThemeWidget('light');
+    }
+
+    /**
+     * Load and apply settings - auto-fetches from backend if settings are missing
      */
     function applyGlobalSettings(animate = false) {
         try {
             const session = loadSettings();
             if (!session) {
-                document.body.classList.add('light-theme');
+                document.body.classList.add('dark-theme');
                 return;
             }
 
             // Save for offline use
             saveSettingsOffline(session);
 
-            const settings = session.settings || {};
-            const display = settings.display || {};
+            // Apply immediately from whatever we have in cache
+            applySettingsFromSession(session, animate);
 
-            // ALWAYS USE LIGHT THEME - ignore saved preference
-            const theme = 'light';
-            applyTheme(theme, animate);
-
-            // Store for easy access
-            window.imsSettings = {
-                currency: display.currency || 'USD',
-                itemsPerPage: display.items_per_page || 25,
-                language: display.language || 'en',
-                dateFormat: display.date_format || 'MM/DD/YYYY',
-                theme: 'light' // Always light
-            };
-
-            // Apply Currency
-            updateCurrencyDisplay(window.imsSettings.currency);
-
-            // Update theme widget if exists
-            updateThemeWidget('light');
+            // If session has no settings data, fetch from backend
+            // This handles fresh logins and new browser sessions
+            if (!session.settings || !session.settings.display || !session.settings.display.currency) {
+                fetchAndApplySettings(session);
+            }
 
         } catch (error) {
             console.error('Error applying global settings:', error);
-            document.body.classList.add('light-theme');
+            document.body.classList.add('dark-theme');
+        }
+    }
+
+    /**
+     * Fetch settings from backend and apply them
+     * Called automatically when session doesn't have settings
+     */
+    async function fetchAndApplySettings(existingSession) {
+        try {
+            const response = await fetch('../../backend/get_settings.php');
+            if (!response.ok) return;
+            const data = await response.json();
+
+            if (data && !data.error && data.settings) {
+                const session = existingSession || loadSettings() || {};
+                session.settings = data.settings;
+                sessionStorage.setItem('ims_session', JSON.stringify(session));
+                saveSettingsOffline(session);
+                applySettingsFromSession(session, false);
+                console.log('✅ Settings loaded from backend:', data.settings.display?.currency || 'USD');
+            }
+        } catch (error) {
+            console.error('Failed to fetch settings from backend:', error);
         }
     }
 
@@ -189,6 +224,10 @@
             'EUR': '€',
             'GBP': '£',
             'INR': '₹',
+            'AED': 'د.إ',
+            'SAR': '﷼',
+            'PKR': 'Rs',
+            'BDT': '৳',
             'KWD': 'د.ك',
             'JPY': '¥',
             'CHF': 'CHF'
@@ -196,9 +235,13 @@
 
         const symbol = currencyMap[currency] || '$';
 
-        const currencyElems = document.querySelectorAll('.currency-selector span, .currency-display');
+        const currencyElems = document.querySelectorAll('.currency-selector span, .currency-display, #currencyBadge, .invoice-currency');
         currencyElems.forEach(el => {
-            el.textContent = `${currency} ${symbol}`;
+            if (el.id === 'currencyBadge' || el.classList.contains('currency-display')) {
+                el.textContent = `${currency} ${symbol}`;
+            } else {
+                el.textContent = symbol;
+            }
         });
 
         window.currencySymbol = symbol;
@@ -375,6 +418,9 @@
      * Global theme toggle function
      */
     window.toggleTheme = toggleTheme;
+    window.applyGlobalSettings = applyGlobalSettings;
+    window.updateCurrencyDisplay = updateCurrencyDisplay;
+    window.applySettingsFromSession = applySettingsFromSession;
 
     /**
      * CSRF Protection

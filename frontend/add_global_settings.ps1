@@ -2,7 +2,7 @@
 # This script adds the global-settings.js inclusion to all HTML files
 
 $frontendPath = "c:\xampp\htdocs\batch 26\frontend"
-$targetScript = '    <!-- Global Settings Loader (Must be first) -->`r`n    <script src="../Shared/global-settings.js"></script>`r`n'
+$targetScript = "    <!-- Global Settings Loader (Must be first) -->`r`n    <script src=`"../Shared/global-settings.js`"></script>`r`n"
 
 $directories = @(
     "Dashboard",

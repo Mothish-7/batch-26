@@ -19,7 +19,7 @@ try {
     $stmt = $pdo->prepare("
         SELECT DISTINCT customer_name as name, customer_phone as phone 
         FROM orders 
-        WHERE company_id = ? AND customer_phone IS NOT NULL AND customer_phone != ''
+        WHERE company_id = ? 
         ORDER BY customer_name ASC
     ");
     $stmt->execute([$companyId]);

@@ -65,25 +65,23 @@ async function loadSettingsAndSyncProfile() {
         if (data.settings) session.settings = data.settings;
 
         sessionStorage.setItem('ims_session', JSON.stringify(session));
+        // Also save to localStorage for persistence across sessions
+        localStorage.setItem('ims_session_backup', JSON.stringify(session));
         dashboardSettings = data.settings || dashboardSettings;
 
-        // Apply Global UI Updates
-        applyGlobalSettings(session);
+        // Apply Global UI Updates (uses the global function from global-settings.js)
+        if (typeof window.applyGlobalSettings === 'function') {
+            window.applyGlobalSettings(false);
+        }
+
+        // Refresh sidebar if loaded
+        if (window.adminSidebar && window.adminSidebar.refreshUI) {
+            window.adminSidebar.refreshUI();
+        }
 
         console.log('⚙️ Profile and Settings synced from DB');
     } catch (error) {
         console.error('Error syncing profile:', error);
-    }
-}
-
-function applyGlobalSettings(session) {
-    // 1. Theme
-    const theme = (session.settings && session.settings.display && session.settings.display.theme) || 'dark';
-    document.body.className = theme === 'dark' ? 'dark-theme' : '';
-
-    // 2. Company Name in Sidebar (if sidebar is loaded)
-    if (window.adminSidebar && window.adminSidebar.refreshUI) {
-        window.adminSidebar.refreshUI();
     }
 }
 
@@ -155,7 +153,7 @@ function updateAdminInfo(session) {
     // These IDs must match dashboard.html
     const companyNameEl = document.getElementById('companyName');
     if (companyNameEl) {
-        companyNameEl.textContent = session.companyName || 'SZA GLOBAL';
+        companyNameEl.textContent = session.companyName || 'IMS GLOBAL';
     }
 
     const adminEmailEl = document.getElementById('adminEmail');
@@ -276,7 +274,7 @@ function renderSalesTrendChart(data) {
                             }
                             if (context.parsed.y !== null) {
                                 if (context.datasetIndex === 0) {
-                                    label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed.y);
+                                    label += new Intl.NumberFormat('en-US', { style: 'currency', currency: window.currencyCode || 'USD' }).format(context.parsed.y);
                                 } else {
                                     label += context.parsed.y;
                                 }

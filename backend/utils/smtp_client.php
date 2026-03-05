@@ -46,7 +46,20 @@ class SimpleSMTPClient {
     public function send($to, $subject, $body, $fromName = "IMS Notifications") {
         try {
             $this->log("Connecting to {$this->host}:{$this->port}...");
-            $this->socket = fsockopen($this->host, $this->port, $errno, $errstr, $this->timeout);
+            
+            // Create SSL context options to bypass verification
+            $sslOptions = [
+                'ssl' => [
+                    'verify_peer' => false,
+                    'verify_peer_name' => false,
+                    'allow_self_signed' => true
+                ]
+            ];
+            $context = stream_context_create($sslOptions);
+            
+            // Use stream_socket_client instead of fsockopen to support context
+            $this->socket = stream_socket_client("tcp://{$this->host}:{$this->port}", $errno, $errstr, $this->timeout, STREAM_CLIENT_CONNECT, $context);
+            
             if (!$this->socket) throw new Exception("Could not connect: $errstr ($errno)");
 
             $this->getResponse(); // 220
@@ -56,6 +69,7 @@ class SimpleSMTPClient {
             $resp = $this->sendCommand("STARTTLS");
             if (substr($resp, 0, 3) != "220") throw new Exception("STARTTLS failed");
 
+            // Enable crypto using the context already attached to the stream
             if (!stream_socket_enable_crypto($this->socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
                 throw new Exception("TLS encryption failed");
             }

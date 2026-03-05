@@ -94,21 +94,39 @@
             allOpt.style.fontWeight = "bold";
             select.appendChild(allOpt);
 
+
             data.forEach(c => {
                 const opt = document.createElement("option");
-                opt.value = c.phone;
-                opt.textContent = `${c.name} (${c.phone})`;
+                opt.value = c.phone || ''; // Handle empty phone
+                const phoneDisplay = c.phone ? `(${c.phone})` : '(No Phone)';
+                opt.textContent = `${c.name} ${phoneDisplay}`;
+                opt.dataset.name = c.name; // Store name
                 select.appendChild(opt);
             });
 
             // Allow manual override
             select.addEventListener('change', function () {
-                if (this.value && this.value !== 'all') {
-                    document.getElementById('manualPhone').value = this.value;
-                } else if (this.value === 'all') {
+                if (this.value === 'all') {
                     document.getElementById('manualPhone').value = '';
+                    document.getElementById('manualName').value = 'All Customers';
                     document.getElementById('manualPhone').placeholder = 'Sending to everyone...';
+                    return;
                 }
+
+                // Get selected option
+                const selectedOpt = this.options[this.selectedIndex];
+                const phone = selectedOpt.value;
+                const name = selectedOpt.dataset.name || '';
+
+                if (phone) {
+                    document.getElementById('manualPhone').value = phone;
+                } else {
+                    document.getElementById('manualPhone').value = '';
+                    document.getElementById('manualPhone').placeholder = 'Enter phone number for ' + name;
+                    document.getElementById('manualPhone').focus();
+                }
+
+                document.getElementById('manualName').value = name;
             });
         } catch (err) {
             console.error("Fetch customers error:", err);
@@ -118,8 +136,15 @@
 
     async function sendMessage() {
         const manualPhone = document.getElementById("manualPhone").value.trim();
+        const manualName = document.getElementById("manualName").value.trim();
         const selectPhone = document.getElementById("customerSelect").value;
         const number = manualPhone || selectPhone;
+
+        // Use manual name if provided, otherwise check if selected option has a name
+        let name = manualName;
+        if (!name && selectPhone && document.getElementById("customerSelect").selectedOptions[0]) {
+            name = document.getElementById("customerSelect").selectedOptions[0].dataset.name;
+        }
 
         const message = document.getElementById("message").value.trim();
         const btn = document.getElementById("sendBtn");
@@ -148,8 +173,9 @@
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ number, message })
+                body: JSON.stringify({ number, message, name })
             });
+
 
             const data = await response.json();
 

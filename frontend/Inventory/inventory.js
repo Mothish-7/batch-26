@@ -12,6 +12,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const dataOwner = session.dataOwner || session.adminEmail;
     loadProducts(dataOwner);
 
+    // Handle view=pricing query parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('view') === 'pricing') {
+        const pageTitle = document.querySelector('.title-section h1');
+        if (pageTitle) pageTitle.innerHTML = '<i class="fas fa-tags"></i> Price Management';
+        const subtitle = document.querySelector('.subtitle');
+        if (subtitle) subtitle.textContent = 'Manage retail and wholesale pricing';
+    }
+
     // User Action Listeners
     const backBtn = document.getElementById('backToDashboard');
     const refreshBtn = document.getElementById('refreshBtn');
@@ -83,35 +92,68 @@ function setupFilterListeners() {
     if (stockFilter) stockFilter.addEventListener('change', applyFilters);
 }
 
+
 function setupDynamicCategories() {
     const categorySelect = document.getElementById('categoryFilter');
-    if (!categorySelect) return;
+    const editCategorySelect = document.getElementById('editCategory');
 
-    // Get unique categories
+    // Get unique categories from currently loaded products
     const categories = [...new Set(allProducts.map(p => {
         if (!p.category) return 'Other';
         return (typeof p.category === 'object' ? p.category.value : p.category) || 'Other';
     }))].sort();
 
-    // Save current selection if possible
-    const currentSelection = categorySelect.value;
+    // Setup Filter Dropdown
+    if (categorySelect) {
+        const currentSelection = categorySelect.value;
+        categorySelect.innerHTML = '<option value="">All Categories</option>';
+        categories.forEach(category => {
+            const option = document.createElement('option');
+            option.value = category;
+            option.textContent = category;
+            categorySelect.appendChild(option);
+        });
+        if (categories.includes(currentSelection)) categorySelect.value = currentSelection;
+    }
 
-    // Reset options (keep first 'All Categories')
-    categorySelect.innerHTML = '<option value="">All Categories</option>';
-
-    // Add dynamic options
-    categories.forEach(category => {
-        const option = document.createElement('option');
-        option.value = category;
-        option.textContent = category;
-        categorySelect.appendChild(option);
-    });
-
-    // Restore selection if it still exists
-    if (categories.includes(currentSelection)) {
-        categorySelect.value = currentSelection;
+    // Setup Edit Modal Dropdown (Base list)
+    if (editCategorySelect) {
+        populateEditCategoryDropdown(editCategorySelect, categories);
     }
 }
+
+function populateEditCategoryDropdown(select, categories) {
+    select.innerHTML = '<option value="">Select Category</option>';
+    categories.forEach(cat => {
+        if (cat === 'Other') return; // Skip 'Other' in main list to add at end
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = cat;
+        select.appendChild(option);
+    });
+    // Add Other option
+    const otherOption = document.createElement('option');
+    otherOption.value = 'Other';
+    otherOption.textContent = 'Other (Custom)';
+    select.appendChild(otherOption);
+
+    // Add listener for Other selection - Use onchange to prevent duplicate listeners
+    select.onchange = function () {
+        const customContainer = document.getElementById('editCustomCategoryContainer');
+        const customInput = document.getElementById('editNewCategory');
+
+        if (customContainer) {
+            if (this.value === 'Other') {
+                customContainer.style.display = 'block';
+                if (customInput) customInput.focus();
+            } else {
+                customContainer.style.display = 'none';
+                if (customInput) customInput.value = '';
+            }
+        }
+    };
+}
+
 
 function applyFilters() {
     const searchTerm = document.getElementById('searchInput')?.value.toLowerCase().trim() || '';
@@ -231,9 +273,10 @@ function updateInventoryStats(products) {
         products.forEach(p => {
             const quantity = parseInt(p.quantity) || 0;
             const price = parseFloat(p.price) || 0;
+            const cost = parseFloat(p.cost_price) || 0;
             const minStock = parseInt(p.min_stock) || 10;
 
-            // Value
+            // Value (Using Retail Price for total inventory value)
             inventoryValue += quantity * price;
 
             // Stock Status
@@ -249,6 +292,7 @@ function updateInventoryStats(products) {
         updateElement('lowStockItems', lowStockCount);
         updateElement('outOfStockItems', outOfStockCount);
         updateElement('inventoryValue', formatCurrency(inventoryValue));
+
 
     } catch (error) {
         console.error('Error updating inventory stats:', error);
@@ -296,11 +340,17 @@ function updateTable(products) {
         let category = product.category || 'Other';
         if (typeof category === 'object' && category?.value) category = category.value;
 
+        const realProductValue = (parseFloat(product.cost_price) || 0) * quantity;
+
         row.innerHTML = `
             <td>${product.name}</td>
             <td><code>${product.sku}</code></td>
             <td>${category}</td>
             <td>${formatCurrency(product.price)}</td>
+            <td>${formatCurrency(product.wholesale_price || 0)}</td>
+            <td><span style="color:#10b981; font-weight:600;">${formatCurrency(product.cost_price || 0)}</span></td>
+            <td><span style="color:#6366f1; font-weight:600;">${formatCurrency(realProductValue)}</span></td>
+
             <td class="text-center">${product.quantity}</td>
             <td class="text-center">${minStock}</td>
             <td><span class="status-badge ${stockClass}">${stockText}</span></td>
@@ -325,6 +375,7 @@ function updateTable(products) {
     });
 }
 
+
 // Action Functions
 
 function editProduct(productId) {
@@ -341,13 +392,43 @@ function editProduct(productId) {
     document.getElementById('editName').value = product.name;
     document.getElementById('editSku').value = product.sku;
 
+
     const catEl = document.getElementById('editCategory');
-    if (catEl) catEl.value = product.category || 'Other';
+    const newCatContainer = document.getElementById('editCustomCategoryContainer');
+    const newCatInput = document.getElementById('editNewCategory');
+
+    if (catEl) {
+        // Refresh categories to ensure list is up to date
+        setupDynamicCategories();
+
+        let currentCat = product.category || 'Other';
+        if (typeof currentCat === 'object' && currentCat.value) currentCat = currentCat.value;
+
+        // Check if category exists in the dropdown options
+        const options = Array.from(catEl.options).map(o => o.value);
+
+        if (options.includes(currentCat)) {
+            catEl.value = currentCat;
+            if (newCatContainer) newCatContainer.style.display = 'none';
+        } else {
+            catEl.value = 'Other';
+            if (newCatContainer) {
+                newCatContainer.style.display = 'block';
+                if (newCatInput) newCatInput.value = currentCat;
+            }
+        }
+        // Force trigger onchange to ensure state is consistent if needed, 
+        // but manually setting display is safer to avoid clearing input
+    }
 
     const barEl = document.getElementById('editBarcode');
     if (barEl) barEl.value = product.barcode || '';
 
+
     document.getElementById('editPrice').value = product.price;
+    document.getElementById('editWholesalePrice').value = product.wholesale_price || 0;
+    document.getElementById('editMinWholesaleQty').value = product.minimum_wholesale_qty || 1;
+    document.getElementById('editBulkDiscount').value = product.bulk_discount || 0;
     document.getElementById('editQuantity').value = product.quantity;
     document.getElementById('editMinStock').value = product.min_stock || 0;
     document.getElementById('editDescription').value = product.description || '';
@@ -372,8 +453,13 @@ function handleUpdateProduct(e) {
         name: document.getElementById('editName').value.trim(),
         sku: newSku,
         barcode: document.getElementById('editBarcode')?.value?.trim() || '',
-        category: document.getElementById('editCategory').value,
+        category: (document.getElementById('editCategory').value === 'Other')
+            ? document.getElementById('editNewCategory').value.trim()
+            : document.getElementById('editCategory').value,
         price: parseFloat(document.getElementById('editPrice').value),
+        wholesale_price: parseFloat(document.getElementById('editWholesalePrice').value) || 0,
+        minimum_wholesale_qty: parseInt(document.getElementById('editMinWholesaleQty').value) || 1,
+        bulk_discount: parseFloat(document.getElementById('editBulkDiscount').value) || 0,
         quantity: parseInt(document.getElementById('editQuantity').value),
         min_stock: parseInt(document.getElementById('editMinStock').value),
         description: document.getElementById('editDescription').value.trim()

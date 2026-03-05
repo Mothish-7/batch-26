@@ -11,8 +11,8 @@ class VoiceCommandParser {
         // 1. PRODUCT OPERATIONS
         
         // Full Command: "add product [name] price [price] quantity [quantity] (category [category])"
-        // Optional category at the end
-        if (preg_match('/add product (.+?) price (\d+(\.\d{1,2})?) quantity (\d+)(?: category (.+))?/', $text, $matches)) {
+        // Flexible with "rupees", "units", etc.
+        if (preg_match('/add product (.+?) price (?:rs\.?\s*)?(\d+(\.\d{1,2})?)(?:\s*(?:rupees|rs|usd|\$))? quantity (\d+)(?:\s*(?:units|pcs|items))?(?: category (.+))?/i', $text, $matches)) {
             return [
                 'intent' => 'add_product',
                 'data' => [
@@ -66,7 +66,7 @@ class VoiceCommandParser {
         // Update product {id or name} set quantity {number}
         if (preg_match('/update product (.+?) set quantity (\d+)/', $text, $matches)) {
             return [
-                'intent' => 'update_product_stack',
+                'intent' => 'update_product_stock',
                 'identifier' => trim($matches[1]),
                 'quantity' => $matches[2]
             ];

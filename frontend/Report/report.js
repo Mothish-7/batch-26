@@ -13,15 +13,32 @@ document.addEventListener('DOMContentLoaded', function () {
  * Initialize Report Page
  */
 async function initReportPage() {
-    console.log('Weekly Sales Report initializing...');
+    const urlParams = new URLSearchParams(window.location.search);
+    const reportType = urlParams.get('type') || 'all';
+
+    // Update Page Title
+    const titleMap = {
+        'all': 'Weekly Sales Report',
+        'retail': 'Retail Sales Report',
+        'wholesale': 'Wholesale Sales Report',
+        'due': 'Accounts Receivable (Due) Report'
+    };
+    const titleElem = document.querySelector('.welcome-section h1');
+    if (titleElem) titleElem.textContent = titleMap[reportType] || 'System Report';
+
+    console.log(`${reportType} Report initializing...`);
     showLoading(true);
 
     try {
-        const response = await fetch('../../backend/report_data.php');
+        const response = await fetch(`../../backend/report_data.php?type=${reportType}`);
         if (!response.ok) throw new Error('Failed to fetch report data');
 
         const data = await response.json();
-        updateUI(data);
+        if (data.type === 'due') {
+            renderDueReport(data);
+        } else {
+            updateUI(data);
+        }
     } catch (error) {
         console.error('Error:', error);
         showErrorState();
@@ -137,6 +154,59 @@ function updateCardValue(parentSelector, value, isCurrency = false) {
     }
 }
 
+function renderDueReport(data) {
+    const container = document.querySelector('.content-grid');
+    if (!container) return;
+
+    // Update Summary Cards for Dues
+    const cards = document.querySelectorAll('.summary-card');
+    if (cards.length >= 2) {
+        cards[0].querySelector('.card-label').textContent = 'Total Receivables';
+        cards[0].querySelector('.card-value').textContent = window.formatCurrency(data.summary.totalReceivables);
+
+        cards[1].querySelector('.card-label').textContent = 'Active Due Accounts';
+        cards[1].querySelector('.card-value').textContent = data.summary.overdueCount;
+
+        // Hide others or repurpose
+        if (cards[2]) cards[2].style.display = 'none';
+        if (cards[3]) cards[3].style.display = 'none';
+    }
+
+    // Re-render the grid content for Dues
+    container.innerHTML = `
+        <div class="report-card top-products" style="grid-column: 1 / -1">
+            <div class="card-header">
+                <div>
+                    <h3>Outstanding Customer Balances</h3>
+                    <p>Sorted by highest due amount</p>
+                </div>
+            </div>
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Customer Name</th>
+                        <th>Type</th>
+                        <th>Credit Limit</th>
+                        <th>Current Due</th>
+                        <th>Last Activity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${data.customers.map(c => `
+                        <tr>
+                            <td><strong>${c.name}</strong><br><small>${c.phone}</small></td>
+                            <td>${c.type}</td>
+                            <td>${window.formatCurrency(c.credit_limit)}</td>
+                            <td style="color:#e53e3e; font-weight:600">${window.formatCurrency(c.current_due)}</td>
+                            <td>${new Date(c.updated_at).toLocaleDateString()}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
 /**
  * Setup all event listeners
  */
@@ -163,7 +233,9 @@ async function handleDownloadReport(event) {
     event.preventDefault();
 
     try {
-        const response = await fetch('../../backend/report_data.php');
+        const urlParams = new URLSearchParams(window.location.search);
+        const reportType = urlParams.get('type') || 'all';
+        const response = await fetch(`../../backend/report_data.php?type=${reportType}`);
         const data = await response.json();
 
         if (!data.topItems || data.topItems.length === 0) {

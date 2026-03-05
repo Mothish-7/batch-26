@@ -24,7 +24,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 // Session check
 if (session_status() === PHP_SESSION_NONE) session_start();
+
 if (!isset($_SESSION['user_id']) || !isset($_SESSION['company_id'])) {
+    log_voice_debug("Unauthorized Access Attempt");
     http_response_code(401);
     echo json_encode(['error' => 'Unauthorized']);
     exit;

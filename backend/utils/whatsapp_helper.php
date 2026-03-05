@@ -38,7 +38,13 @@ class WhatsAppHelper {
             }
         } else {
             // Log error
-            error_log("Failed to send WhatsApp message. HTTP Code: $httpCode. Response: $response");
+            error_log("Failed to send WhatsApp message. HTTP Code: $httpCode. Response: $response. Curl Error: $curlError");
+            
+            // If connection refused (Curl Error 7 usually, but let's check string)
+            if (strpos($curlError, 'Connection refused') !== false || strpos($curlError, "Couldn't connect to server") !== false) {
+                return ['status' => 'error', 'message' => 'WhatsApp Bot server is NOT running. Please start the Node.js server.'];
+            }
+
             $result = json_decode($response, true);
             return $result ? $result : ['status' => 'error', 'message' => 'Failed to send message (HTTP ' . $httpCode . ')'];
         }

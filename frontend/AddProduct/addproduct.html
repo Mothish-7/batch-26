@@ -68,9 +68,9 @@
             <div class="sza-globe-logo big">
                 <div class="globe-inner"></div>
                 <div class="globe-ring"></div>
-                <span class="logo-text-center">SZA</span>
+                <span class="logo-text-center">IMS</span>
             </div>
-            <div class="loader-text">SZA GLOBAL</div>
+            <div class="loader-text">IMS GLOBAL</div>
         </div>
     </div>
 
@@ -138,8 +138,8 @@
                                     <span class="input-icon">
                                         <i class="fas fa-id-badge"></i>
                                     </span>
-                                    <input type="text" id="productSKU" name="productSKU"
-                                        placeholder="e.g., LAP-GAM-001" required maxlength="50">
+                                    <input type="text" id="productSKU" name="productSKU" placeholder="e.g., LAP-GAM-001"
+                                        required maxlength="50">
                                 </div>
                                 <div class="error-message" id="productSKUError"></div>
                             </div>
@@ -202,12 +202,58 @@
                             </div>
                         </div>
 
-                        <!-- Price and Quantity Row -->
+                        <!-- Advanced Pricing Section -->
+                        <div class="form-section-divider">
+                            <span><i class="fas fa-calculator"></i> Pricing Strategy</span>
+                        </div>
+
                         <div class="form-row">
                             <div class="form-group">
+                                <label for="costPrice">
+                                    Cost Price (Buying) *
+                                    <span class="field-info">Price you paid to the supplier</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-icon"><i class="fas fa-hand-holding-usd"></i></span>
+                                    <input type="number" id="costPrice" name="costPrice" placeholder="0.00" min="0"
+                                        step="0.01" required>
+                                    <span class="input-suffix">USD</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="retailMargin">
+                                    Retail Profit %
+                                    <span class="field-info">Auto-calculates Retail Price</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-icon"><i class="fas fa-chart-line"></i></span>
+                                    <input type="number" id="retailMargin" name="retailMargin" placeholder="40" min="0"
+                                        step="0.1">
+                                    <span class="input-suffix">%</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="wholesaleMargin">
+                                    Wholesale Profit %
+                                    <span class="field-info">Auto-calculates Wholesale Price</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-icon"><i class="fas fa-percent"></i></span>
+                                    <input type="number" id="wholesaleMargin" name="wholesaleMargin" placeholder="20"
+                                        min="0" step="0.1">
+                                    <span class="input-suffix">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Selling Prices Row -->
+                        <div class="form-row">
+                            <div class="form-group highlight-group">
                                 <label for="productPrice">
-                                    Price *
-                                    <span class="field-info">Selling price per unit</span>
+                                    Retail Selling Price *
+                                    <span class="field-info">Standard selling price</span>
                                 </label>
                                 <div class="price-input-container">
                                     <div class="input-group">
@@ -216,10 +262,58 @@
                                         </span>
                                         <input type="number" id="productPrice" name="productPrice" placeholder="0.00"
                                             min="0" step="0.01" required>
-                                        <span class="input-suffix currency-display" id="priceCurrency">USD</span>
+                                        <span class="input-suffix currency-display">USD</span>
                                     </div>
                                 </div>
                                 <div class="error-message" id="productPriceError"></div>
+                            </div>
+
+                            <div class="form-group highlight-group">
+                                <label for="wholesalePrice">
+                                    Wholesale Selling Price
+                                    <span class="field-info">Bulk selling price</span>
+                                </label>
+                                <div class="price-input-container">
+                                    <div class="input-group">
+                                        <span class="input-icon">
+                                            <i class="fas fa-tag"></i>
+                                        </span>
+                                        <input type="number" id="wholesalePrice" name="wholesalePrice"
+                                            placeholder="0.00" min="0" step="0.01">
+                                        <span class="input-suffix currency-display">USD</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Wholesale Details Row -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="minWholesaleQty">
+                                    Min Wholesale Qty
+                                    <span class="field-info">Minimum quantity for wholesale price</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-icon">
+                                        <i class="fas fa-layer-group"></i>
+                                    </span>
+                                    <input type="number" id="minWholesaleQty" name="minWholesaleQty" placeholder="1"
+                                        min="1" value="1">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="bulkDiscount">
+                                    Bulk Discount (%)
+                                    <span class="field-info">Extra discount for bulk orders</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-icon">
+                                        <i class="fas fa-percent"></i>
+                                    </span>
+                                    <input type="number" id="bulkDiscount" name="bulkDiscount" placeholder="0.00"
+                                        min="0" max="100" step="0.01" value="0">
+                                </div>
                             </div>
 
                             <div class="form-group">
@@ -490,8 +584,8 @@
         document.addEventListener('DOMContentLoaded', function () {
             loadSidebar();
         });
-    </script> <!-- Global Settings Loader (Must be first) -->`r`n
-    <script src="../Shared/global-settings.js?v=2.0"></script>`r`n
+    </script> <!-- Global Settings Loader (Must be first) -->
+    <script src="../Shared/global-settings.js?v=2.0"></script>
 </body>
 
 </html>

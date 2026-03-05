@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Credit & Due - IMS GLOBAL</title>
+    <link rel="stylesheet" href="../Shared/sidebar.css">
+    <link rel="stylesheet" href="../Dashboard/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .due-card {
+            border-left: 4px solid #ef4444;
+        }
+
+        .limit-card {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .receivable-total {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ef4444;
+        }
+
+        .due-high {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        .due-medium {
+            color: #f59e0b;
+            font-weight: 600;
+        }
+
+        .due-low {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .pg-danger {
+            background: #ef4444;
+        }
+
+        .pg-warning {
+            background: #f59e0b;
+        }
+
+        .pg-success {
+            background: #10b981;
+        }
+    </style>
+</head>
+
+<body class="light-theme">
+    <div id="sidebarPlaceholder"></div>
+
+    <main class="main-content">
+        <header class="dashboard-header">
+            <div class="welcome-section">
+                <h1>Customer Credit & Dues</h1>
+                <p>Monitor outstanding balances and credit limits</p>
+            </div>
+            <div class="header-actions">
+                <button class="action-btn primary" onclick="window.location.href='../Payments/payments.html'">
+                    <i class="fas fa-hand-holding-usd"></i> Record Payment
+                </button>
+            </div>
+        </header>
+
+        <div class="customer-stats">
+            <div class="stat-card due-card">
+                <h3>Total Outstanding</h3>
+                <span class="value receivable-total" id="totalDueAmt">$0.00</span>
+            </div>
+            <div class="stat-card">
+                <h3>Overdue Accounts</h3>
+                <span class="value" id="overdueCount">0</span>
+            </div>
+            <div class="stat-card limit-card">
+                <h3>Available Credit</h3>
+                <span class="value" id="availableCreditAmt">$0.00</span>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="card-header">
+                <h2>Accounts Receivable</h2>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="dueSearch" placeholder="Search customer...">
+                </div>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Customer Name</th>
+                        <th>Credit Limit</th>
+                        <th>Current Due</th>
+                        <th>Usage</th>
+                        <th>Last Activity</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="dueTableBody">
+                    <!-- Dynamic Rows -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div class="notification" id="notification"></div>
+
+    <script src="../Shared/global-settings.js"></script>
+    <script src="customer-due.js"></script>
+</body>
+
+</html>

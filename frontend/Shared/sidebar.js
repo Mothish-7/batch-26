@@ -69,7 +69,7 @@ function updateSidebarUI() {
         });
 
         // Update Company Name
-        const companyName = session.companyName || session.companyId || 'SZA GLOBAL';
+        const companyName = session.companyName || session.companyId || 'IMS GLOBAL';
         const companyEl = document.getElementById('sidebarCompanyName');
         if (companyEl) {
             companyEl.textContent = companyName;
@@ -109,7 +109,15 @@ function applyPermissions() {
             'suppliers': 'Suppliers/suppliers.html',
             'settings': 'Settings/settings.html',
             'sms': 'sms/index.html',
-            'whatsapp': 'WhatsApp/index.html'
+            'whatsapp': 'WhatsApp/index.html',
+            'wholesalesales': 'WholesaleSales/wholesale-sales.html',
+            'customers': 'Customers/customers.html',
+            'active_customers': 'Customers/customers.html',
+            'customer_due': 'Customers/customer-due.html',
+            'payments': 'Payments/payments.html',
+            'activity': 'Activity/activity.html',
+            'pricing': 'Inventory/price-management.html',
+            'stockadjust': 'StockAdjust/stock-adjust.html'
         };
 
         const billingLink = document.getElementById('billingDashboardLink');
@@ -121,23 +129,45 @@ function applyPermissions() {
 
         if (role === 'admin' || role === 'sub_admin') {
             // Admin specific overrides
-            if (billingLink) billingLink.closest('.nav-item').style.display = 'none';
+            if (billingLink) billingLink.closest('.nav-item').style.display = 'block'; // Admin might want to see both
             if (adminDashboardLink) adminDashboardLink.closest('.nav-item').style.display = 'block';
             if (smsLink) smsLink.closest('.nav-item').style.display = 'block';
 
             // If root admin, we're done - they see everything
             if (session.isRoot) return;
-        } else if (role === 'user' || role === 'billing') {
-            // User/Billing: Strict whitelist (Old User Sidebar approach)
+        } else if (role === 'wholesale') {
+            // Wholesale User: Whitelist
             document.querySelectorAll('.nav-item').forEach(item => {
                 const link = item.querySelector('.nav-link');
-                if (link && link.id === 'billingDashboardLink') {
+                const isWholesaleLink = link && (
+                    link.getAttribute('href').includes('wholesale-sales.html') ||
+                    link.getAttribute('href').includes('customer-due.html') ||
+                    link.getAttribute('href').includes('customers.html')
+                );
+
+                if (link && isWholesaleLink) {
                     item.style.display = 'block';
-                } else {
+                } else if (!item.classList.contains('nav-section-divider')) {
                     item.style.display = 'none';
                 }
             });
-            return; // Exit early for standard users
+            return;
+        } else if (role === 'user' || role === 'billing') {
+            // User/Billing: Strict whitelist
+            document.querySelectorAll('.nav-item').forEach(item => {
+                const link = item.querySelector('.nav-link');
+                const isBillingLink = link && (
+                    link.id === 'billingDashboardLink' ||
+                    link.getAttribute('href').includes('user-dashboard.html')
+                );
+
+                if (link && isBillingLink) {
+                    item.style.display = 'block';
+                } else if (!item.classList.contains('nav-section-divider')) {
+                    item.style.display = 'none';
+                }
+            });
+            return;
         }
 
         // Get permissions and normalize for sub-admins
@@ -158,10 +188,9 @@ function applyPermissions() {
             // Check if this link belongs to a module the user has permission for
             for (const [module, pattern] of Object.entries(moduleMap)) {
                 if (href.includes(pattern)) {
-                    // Always show Purchase Orders and Suppliers for admins
-                    if ((role.includes('admin')) && (module === 'purchaseorders' || module === 'suppliers')) {
+                    if ((role.includes('admin')) && (module === 'purchaseorders' || module === 'suppliers' || module === 'purchase-orders')) {
                         allowed = true;
-                    } else if (role.includes('admin') && (module === 'sms' || module === 'whatsapp')) {
+                    } else if (role.includes('admin') && (module === 'sms' || module === 'whatsapp' || module === 'pricing' || module === 'stockadjust' || module === 'report' || module === 'monitoruser' || module === 'activity')) {
                         allowed = true;
                     } else if (permissions.includes(module)) {
                         allowed = true;
@@ -198,9 +227,34 @@ function handleLogout() {
 window.adminSidebar = {
     setActivePage: function (pageName) {
         const links = document.querySelectorAll('.nav-link');
+        const currentUrl = window.location.href;
         links.forEach(link => link.classList.remove('active'));
-        const cleanName = pageName.replace('.html', '');
-        const activeLink = document.querySelector(`.nav-link[href*="${cleanName}"]`);
+
+        let activeLink = null;
+
+        // Strategy 1: Check full href match including query params
+        // link.href returns the resolved absolute URL which is what we want for matching
+        links.forEach(link => {
+            const absoluteLinkUrl = link.href;
+            if (absoluteLinkUrl && currentUrl.includes(absoluteLinkUrl) && !absoluteLinkUrl.endsWith('#')) {
+                // If multiple matches, prefer the more specific one (longer href)
+                if (!activeLink || absoluteLinkUrl.length > activeLink.href.length) {
+                    activeLink = link;
+                }
+            }
+        });
+
+        // Strategy 2: Fallback to pageName match if no URL match
+        if (!activeLink) {
+            const cleanName = pageName ? pageName.replace('.html', '') : '';
+            links.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && (href.includes(pageName) || (cleanName && href.includes(cleanName)))) {
+                    activeLink = link;
+                }
+            });
+        }
+
         if (activeLink) activeLink.classList.add('active');
     },
     refreshUI: updateSidebarUI

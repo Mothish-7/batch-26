@@ -30,6 +30,7 @@ try {
     $autoBackup = isset($data['autoBackup']) ? (int)$data['autoBackup'] : 1;
     $backupFrequency = $data['backupFrequency'] ?? 'daily';
 
+    // UPSERT Display Settings for current user
     $sql = "INSERT INTO display_settings (user_id, theme, currency, items_per_page, language, date_format, auto_backup, backup_frequency)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE
@@ -43,6 +44,16 @@ try {
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute([$userId, $theme, $currency, $itemsPerPage, $language, $dateFormat, $autoBackup, $backupFrequency]);
+
+    // GLOBAL SYNC: If user is admin, sync currency to all company users for consistent billing
+    if ($_SESSION['role'] === 'admin') {
+        $updateAllSql = "UPDATE display_settings ds 
+                         JOIN users u ON ds.user_id = u.user_id 
+                         SET ds.currency = ? 
+                         WHERE u.company_id = ?";
+        $stmtSync = $pdo->prepare($updateAllSql);
+        $stmtSync->execute([$currency, $_SESSION['company_id']]);
+    }
 
     sendResponse(['success' => true, 'message' => 'Settings saved successfully']);
 

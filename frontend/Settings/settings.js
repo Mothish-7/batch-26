@@ -34,11 +34,22 @@ async function initializeSettings() {
 
         if (data.error) throw new Error(data.error);
 
-        // Populate Profile
-        if (document.getElementById('emailAddress')) document.getElementById('emailAddress').value = data.email || '';
-        if (document.getElementById('fullName')) document.getElementById('fullName').value = data.full_name || '';
-        if (document.getElementById('phoneNumber')) document.getElementById('phoneNumber').value = data.phone || '';
-        if (document.getElementById('companyName')) document.getElementById('companyName').value = data.company_name || '';
+        // Populate Profile Fields
+        const profileMap = {
+            'emailAddress': data.email,
+            'fullName': data.full_name,
+            'phoneNumber': data.phone,
+            'companyName': data.company_name
+        };
+
+        for (const [id, value] of Object.entries(profileMap)) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.value = (value === null || value === undefined) ? '' : value;
+                // Important for reactive UI in settings.js
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        }
 
         // Store settings
         currentSettings = data.settings || {};
@@ -184,6 +195,24 @@ function attachEventListeners() {
             this.classList.toggle('fa-eye-slash');
         });
     }
+
+    // Live Profile Updates (Reactive UI)
+    const liveFields = {
+        'fullName': ['.admin-name', '#sidebarAdminName'],
+        'companyName': ['#sidebarCompanyName']
+    };
+
+    for (const [id, targets] of Object.entries(liveFields)) {
+        const input = document.getElementById(id);
+        if (input) {
+            input.addEventListener('input', function () {
+                targets.forEach(selector => {
+                    const el = document.querySelector(selector);
+                    if (el) el.textContent = this.value || (id === 'fullName' ? 'Admin' : 'IMS GLOBAL');
+                });
+            });
+        }
+    }
 }
 
 // --- SAVE FUNCTIONS ---
@@ -239,6 +268,10 @@ async function saveProfile() {
             if (window.adminSidebar && window.adminSidebar.refreshUI) {
                 window.adminSidebar.refreshUI();
             }
+
+            // Also update any explicit elements showing the profile name
+            const profileDisplay = document.querySelector('.user-info h4, .profile-name');
+            if (profileDisplay) profileDisplay.textContent = fullName;
         } else {
             throw new Error(data.error || 'Failed to update profile');
         }

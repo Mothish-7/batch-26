@@ -45,6 +45,16 @@ function initLoginSystem() {
         });
     }
 
+    // Role selection change for sub-roles
+    roleSelect.addEventListener('change', function () {
+        const subRoleGroup = document.getElementById('subRoleGroup');
+        if (this.value === 'user') {
+            subRoleGroup.style.display = 'block';
+        } else {
+            subRoleGroup.style.display = 'none';
+        }
+    });
+
     // Form submission
     loginForm.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -68,6 +78,7 @@ function handleLogin() {
     const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
     const selectedRole = document.getElementById('loginRole').value;
+    const subRole = document.getElementById('subRole').value;
 
     // Clear previous errors
     clearAllErrors();
@@ -84,7 +95,7 @@ function handleLogin() {
     const loginData = {
         email: email,
         password: password,
-        role: selectedRole // Backend can optionally check this or just rely on DB role
+        role: selectedRole
     };
 
     // Call backend API
@@ -100,30 +111,36 @@ function handleLogin() {
             if (data.success) {
                 const user = data.user;
 
-                // Record Login Activity (Backend handles DB log, but we can keep local log if needed)
-                // logAuthActivity('login', user.email, user.companyId);
+                // Determine final effective role based on sub-selection
+                let effectiveRole = user.role;
+                if (selectedRole === 'user') {
+                    effectiveRole = subRole === 'wholesale' ? 'wholesale' : 'user';
+                }
 
                 // Store session
                 const sessionData = {
                     userId: user.userId,
                     email: user.email,
                     fullName: user.fullName,
-                    role: user.role,
+                    role: effectiveRole,
+                    actualDbRole: user.role, // Keep track of base permission
                     companyId: user.companyId,
                     adminEmail: user.role === 'admin' ? user.email : undefined,
-                    userEmail: user.role === 'user' ? user.email : undefined,
+                    userEmail: (user.role === 'user' || user.role === 'wholesale') ? user.email : undefined,
                     dataOwner: user.companyId,
-                    permissions: user.permissions || (user.role === 'admin' ?
+                    permissions: user.permissions || (effectiveRole === 'admin' ?
                         ['dashboard', 'inventory', 'addproduct', 'purchaseorders', 'suppliers', 'report', 'usermanagement', 'monitoruser', 'settings'] :
-                        ['userdashboard'])
+                        (effectiveRole === 'wholesale' ? ['wholesalesales'] : ['userdashboard']))
                 };
 
                 sessionStorage.setItem('ims_session', JSON.stringify(sessionData));
 
-                // Redirect based on role
+                // Redirect based on effective role
                 setTimeout(() => {
-                    if (user.role === 'admin') {
+                    if (effectiveRole === 'admin') {
                         window.location.href = '../Dashboard/dashboard.html';
+                    } else if (effectiveRole === 'wholesale') {
+                        window.location.href = '../WholesaleSales/wholesale-sales.html';
                     } else {
                         window.location.href = '../UserDashboard/user-dashboard.html';
                     }
@@ -396,10 +413,10 @@ function storeSession(user, role, dataOwnerOrCompanyId) {
             sessionData.permissions = ['dashboard', 'inventory', 'addproduct', 'purchaseorders', 'suppliers', 'report', 'usermanagement', 'monitoruser', 'settings'];
         }
 
-    } else if (role === 'user') {
+    } else if (role === 'user' || role === 'wholesale') {
         sessionData = {
             userEmail: user.email,
-            role: 'user',
+            role: role,
             dataOwner: dataOwner, // NEW: Shared context
             companyId: dataOwner, // Map dataOwner to companyId for legacy compatibility
             permissions: user.permissions || ['dashboard', 'inventory', 'addproduct', 'report'] // Default subset
@@ -421,6 +438,8 @@ function redirectToDashboard(role) {
     setTimeout(() => {
         if (role === 'admin') {
             window.location.href = '../Dashboard/dashboard.html';
+        } else if (role === 'wholesale') {
+            window.location.href = '../WholesaleSales/wholesale-sales.html';
         } else if (role === 'user') {
             window.location.href = '../UserDashboard/user-dashboard.html';
         }

@@ -67,6 +67,22 @@ try {
         }
     }
 
+    // 3. Sync to profile_settings table (User's specific requirement)
+    $stmtProfile = $pdo->prepare("INSERT INTO profile_settings (user_id, full_name, email_id, phone_number, company_name) 
+                                VALUES (?, ?, ?, ?, ?) 
+                                ON DUPLICATE KEY UPDATE 
+                                full_name = VALUES(full_name), 
+                                email_id = VALUES(email_id), 
+                                phone_number = VALUES(phone_number), 
+                                company_name = VALUES(company_name)");
+    $stmtProfile->execute([
+        $userId,
+        $data['full_name'] ?? null,
+        $data['email'] ?? null,
+        $data['phone'] ?? null,
+        $data['company_name'] ?? null
+    ]);
+
     $pdo->commit();
     sendResponse(['success' => true, 'message' => 'Profile updated successfully']);
 

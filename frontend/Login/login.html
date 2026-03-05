@@ -21,9 +21,9 @@
             <div class="sza-globe-logo big">
                 <div class="globe-inner"></div>
                 <div class="globe-ring"></div>
-                <span class="logo-text-center">SZA</span>
+                <span class="logo-text-center">IMS</span>
             </div>
-            <div class="loader-text">SZA GLOBAL</div>
+            <div class="loader-text">IMS GLOBAL</div>
         </div>
     </div>
 
@@ -38,9 +38,9 @@
                 <div class="sza-globe-logo big">
                     <div class="globe-inner"></div>
                     <div class="globe-ring"></div>
-                    <span class="logo-text-center">SZA</span>
+                    <span class="logo-text-center">IMS</span>
                 </div>
-                <span class="logo-text">SZA GLOBAL</span>
+                <span class="logo-text">IMS GLOBAL</span>
             </div>
             <h1 class="brand-title">Management & Inventory System</h1>
         </div>
@@ -90,17 +90,28 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="loginRole" class="form-label">Login As *</label>
+                    <label for="loginRole" class="form-label">Main Role *</label>
                     <select id="loginRole" class="form-select" required>
                         <option value="">Select Role</option>
                         <option value="admin">Admin (HR)</option>
-                        <option value="user">User (Billing)</option>
+                        <option value="user">Billing User</option>
                     </select>
-                    <div class="form-hint">
-                        <small>Select your account type to access appropriate dashboard</small>
-                    </div>
-                    <div class="error-message" id="roleError"></div>
                 </div>
+
+                <div class="form-group" id="subRoleGroup" style="display: none; animation: fadeIn 0.3s ease;">
+                    <label for="subRole" class="form-label">Billing Mode *</label>
+                    <div class="mode-selector">
+                        <select id="subRole" class="form-select">
+                            <option value="retail">🛒 Retail Billing</option>
+                            <option value="wholesale">📦 Wholesale Billing</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-hint">
+                    <small>Select your role to access the appropriate dashboard</small>
+                </div>
+                <div class="error-message" id="roleError"></div>
 
                 <button type="submit" class="submit-btn">
                     <span class="button-text">Login to Dashboard</span>
@@ -122,7 +133,7 @@
 
 
         <footer class="auth-footer">
-            <p class="footer-text">© 2026 SZA Global | Enterprise Management Edition</p>
+            <p class="footer-text">© 2026 IMS Global | Enterprise Management Edition</p>
             <p class="footer-subtext">Secure role-based access for global inventory and billing operations</p>
         </footer>
     </main>

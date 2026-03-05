@@ -1,0 +1,75 @@
+--- Table: products ---
+id - int(11)
+company_id - varchar(50)
+name - varchar(100)
+sku - varchar(50)
+barcode - varchar(100)
+category - varchar(50)
+price - decimal(10,2)
+wholesale_price - decimal(10,2)
+cost_price - decimal(10,2)
+retail_profit_percent - decimal(5,2)
+wholesale_profit_percent - decimal(5,2)
+minimum_wholesale_qty - int(11)
+bulk_discount - decimal(10,2)
+quantity - bigint(20)
+min_stock - int(11)
+description - text
+created_at - timestamp
+tax_percent - decimal(5,2)
+price_effective_from - date
+price_last_updated - timestamp
+price_includes_tax - tinyint(1)
+
+--- Table: bulk_discount_rules ---
+id - int(11)
+company_id - int(11)
+product_id - int(11)
+min_qty - int(11)
+discount_percent - decimal(5,2)
+created_at - timestamp
+priority - int(11)
+is_active - tinyint(1)
+
+--- Table: customer_special_prices ---
+id - int(11)
+company_id - int(11)
+customer_id - int(11)
+product_id - int(11)
+special_price - decimal(10,2)
+special_discount - decimal(5,2)
+created_at - timestamp
+valid_from - date
+valid_to - date
+is_active - tinyint(1)
+
+--- Table: price_history ---
+id - int(11)
+product_id - int(11)
+field_changed - varchar(50)
+old_value - decimal(10,2)
+new_value - decimal(10,2)
+changed_by - varchar(50)
+created_at - timestamp
+
+--- Table: system_settings ---
+id - int(11)
+company_id - varchar(50)
+setting_key - varchar(100)
+setting_value - text
+updated_at - timestamp
+
+--- Table: order_items ---
+id - int(11)
+order_id - varchar(50)
+product_id - int(11)
+quantity - int(11)
+price_at_sale - decimal(10,2)
+total - decimal(10,2)
+created_at - timestamp
+applied_pricing_type - enum('Retail','Wholesale','Bulk','Special')
+applied_rule_id - int(11)
+
+--- Table: special_customer_pricing ---
+Error or table not found: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ims_system_db.special_customer_pricing' doesn't exist
+

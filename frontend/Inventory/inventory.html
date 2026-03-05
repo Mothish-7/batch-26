@@ -53,9 +53,9 @@
             <div class="sza-globe-logo big">
                 <div class="globe-inner"></div>
                 <div class="globe-ring"></div>
-                <span class="logo-text-center">SZA</span>
+                <span class="logo-text-center">IMS</span>
             </div>
-            <div class="loader-text">SZA GLOBAL</div>
+            <div class="loader-text">IMS GLOBAL</div>
         </div>
     </div>
 
@@ -191,12 +191,27 @@
                                 </button>
                             </th>
                             <th class="sortable" data-sort="price">
-                                <span class="price-header">Price</span>
+                                <span class="price-header">Retail Price</span>
                                 <button class="sort-btn" data-sort="price">
                                     <i class="fas fa-sort"></i>
                                 </button>
                             </th>
+                            <th class="sortable" data-sort="wholesale_price">
+                                Wholesale Price
+                                <button class="sort-btn" data-sort="wholesale_price">
+                                    <i class="fas fa-sort"></i>
+                                </button>
+                            </th>
+                            <th class="sortable" data-sort="cost_price">
+                                Cost Price
+                                <button class="sort-btn" data-sort="cost_price">
+                                    <i class="fas fa-sort"></i>
+                                </button>
+                            </th>
+                            <th>Real Product Value</th>
+
                             <th class="sortable" data-sort="quantity">
+
                                 Quantity
                                 <button class="sort-btn" data-sort="quantity">
                                     <i class="fas fa-sort"></i>
@@ -311,38 +326,71 @@
                     <div class="form-group" style="margin-bottom: 15px;">
                         <label for="editCategory" style="display:block; margin-bottom:5px; font-weight:500;">Category
                             *</label>
-                        <select id="editCategory" required
-                            style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
-                            <option value="Electronics">Electronics</option>
-                            <option value="Office Supplies">Office Supplies</option>
-                            <option value="Furniture">Furniture</option>
-                            <option value="Stationery">Stationery</option>
-                            <option value="Software">Software</option>
-                            <option value="Hardware">Hardware</option>
-                            <option value="Other">Other</option>
-                        </select>
+
+
+                        <div class="category-container">
+                            <select id="editCategory" required
+                                style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px; margin-bottom: 5px;">
+                                <option value="">Select Category</option>
+                            </select>
+
+                            <div id="editCustomCategoryContainer" style="display:none; margin-top:5px;">
+                                <div style="position:relative; display:flex; align-items:center;">
+                                    <span style="position:absolute; left:10px; color:#a0aec0;">
+                                        <i class="fas fa-pen"></i>
+                                    </span>
+                                    <input type="text" id="editNewCategory" placeholder="Enter new category name"
+                                        style="width:100%; padding:8px 8px 8px 35px; border:1px solid #e2e8f0; border-radius:6px; outline:none;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <div class="form-row" style="display:flex; gap:15px; margin-bottom: 15px;">
+                        <div class="form-group" style="flex:1;">
+                            <label for="editPrice" style="display:block; margin-bottom:5px; font-weight:500;">Retail
+                                Price *</label>
+                            <input type="number" id="editPrice" min="0" step="0.01" required
+                                style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label for="editWholesalePrice"
+                                style="display:block; margin-bottom:5px; font-weight:500;">Wholesale Price</label>
+                            <input type="number" id="editWholesalePrice" min="0" step="0.01"
+                                style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
+                        </div>
                     </div>
 
                     <div class="form-row" style="display:flex; gap:15px; margin-bottom: 15px;">
                         <div class="form-group" style="flex:1;">
-                            <label for="editPrice" style="display:block; margin-bottom:5px; font-weight:500;">Price
-                                *</label>
-                            <input type="number" id="editPrice" min="0" step="0.01" required
+                            <label for="editMinWholesaleQty"
+                                style="display:block; margin-bottom:5px; font-weight:500;">Min Wholesale Qty</label>
+                            <input type="number" id="editMinWholesaleQty" min="1"
                                 style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
                         </div>
+                        <div class="form-group" style="flex:1;">
+                            <label for="editBulkDiscount"
+                                style="display:block; margin-bottom:5px; font-weight:500;">Bulk Discount (%)</label>
+                            <input type="number" id="editBulkDiscount" min="0" max="100" step="0.01"
+                                style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="display:flex; gap:15px; margin-bottom: 15px;">
                         <div class="form-group" style="flex:1;">
                             <label for="editQuantity"
                                 style="display:block; margin-bottom:5px; font-weight:500;">Quantity *</label>
                             <input type="number" id="editQuantity" min="0" required
                                 style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
                         </div>
-                    </div>
-
-                    <div class="form-group" style="margin-bottom: 15px;">
-                        <label for="editMinStock" style="display:block; margin-bottom:5px; font-weight:500;">Min Stock
-                            *</label>
-                        <input type="number" id="editMinStock" min="0" required
-                            style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
+                        <div class="form-group" style="flex:1;">
+                            <label for="editMinStock" style="display:block; margin-bottom:5px; font-weight:500;">Min
+                                Stock *</label>
+                            <input type="number" id="editMinStock" min="0" required
+                                style="width:100%; padding:8px; border:1px solid #e2e8f0; border-radius:6px;">
+                        </div>
                     </div>
 
                     <div class="form-group" style="margin-bottom: 20px;">
@@ -437,9 +485,9 @@
                     <div style="text-align: center; padding: 20px;">
                         <div class="sza-globe-logo" style="margin: 0 auto 10px;">
                             <div class="globe-inner" style="width: 24px; height: 24px;"></div>
-                            <span class="logo-text-center" style="font-size: 8px;">SZA</span>
+                            <span class="logo-text-center" style="font-size: 8px;">IMS</span>
                         </div>
-                        <p style="font-size: 14px; color: #a0aec0;">SZA GLOBAL</p>
+                        <p style="font-size: 14px; color: #a0aec0;">IMS GLOBAL</p>
                         <button onclick="location.href='dashboard.html'" style="margin-top: 20px; padding: 8px 16px; background: #4299e1; color: white; border: none; border-radius: 4px; cursor: pointer;">
                             Dashboard
                         </button>

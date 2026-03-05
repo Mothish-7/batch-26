@@ -77,24 +77,11 @@ function renderMonitor() {
     let activeCount = 0;
 
     filteredUsers.forEach(user => {
-        // Calculate Revenue attributed to this user
-        const userRevenue = allOrders
-            .filter(order => order.user_id === user.user_id)
-            .reduce((sum, order) => sum + parseFloat(order.grand_total), 0);
+        // Calculate Revenue attributed to this user (Daily Reset)
+        const userRevenue = parseFloat(user.daily_revenue || 0);
 
-        // Check if user is "Online"
-        // Logic: if last_login exists and (last_logout is null OR last_login > last_logout)
-        const lastLogin = user.last_login ? new Date(user.last_login) : null;
-        const lastLogout = user.last_logout ? new Date(user.last_logout) : null;
-
-        let isOnline = false;
-        if (lastLogin) {
-            if (!lastLogout || lastLogin > lastLogout) {
-                // Also check if last_login was within last 24 hours to avoid stale "online" statuses
-                // though usually we trust the explicit logout.
-                isOnline = true;
-            }
-        }
+        // Check if user is "Online" (Using backend flag)
+        const isOnline = parseInt(user.is_online) === 1;
 
         if (isOnline) activeCount++;
 
@@ -119,6 +106,9 @@ function renderMonitor() {
             <td>${formatLastActivity(user.last_login)}</td>
             <td>${formatLastActivity(user.last_logout)}</td>
             <td><span class="revenue-value">${formatCurrency(userRevenue)}</span></td>
+            <td>
+                ${isOnline ? `<button class="btn-reset-status" onclick="forceOffline('${user.user_id}')" title="Force Offline"><i class="fas fa-power-off"></i> Reset</button>` : '<span style="color:#cbd5e0; font-size:0.9em;">-</span>'}
+            </td>
         `;
         tableBody.appendChild(row);
     });
@@ -128,7 +118,7 @@ function renderMonitor() {
     document.getElementById('activeToday').textContent = activeCount;
 
     if (filteredUsers.length === 0) {
-        tableBody.innerHTML = '<tr><td colspan="6" class="empty-state"><i class="fas fa-user-slash"></i><p>No matching users found</p></td></tr>';
+        tableBody.innerHTML = '<tr><td colspan="7" class="empty-state"><i class="fas fa-user-slash"></i><p>No matching users found</p></td></tr>';
     }
 }
 
@@ -151,6 +141,42 @@ function formatLastActivity(timestamp) {
 //         minimumFractionDigits: 2
 //     }).format(amount);
 // }
+
+async function forceOffline(userId) {
+    if (!confirm('Are you sure you want to manually mark this user as offline?')) return;
+
+    try {
+        // 1. Get CSRF Token
+        const csrfResp = await fetch('../../backend/get_csrf.php');
+        const { csrf_token } = await csrfResp.json();
+
+        // 2. Call Reset API
+        const response = await fetch('../../backend/users.php', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrf_token
+            },
+            body: JSON.stringify({
+                user_id: userId,
+                action: 'reset_status'
+            })
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            alert('User status reset successfully');
+            await loadRequiredData(); // Refresh UI
+            renderMonitor();
+        } else {
+            alert('Error: ' + (data.error || 'Failed to reset status'));
+        }
+
+    } catch (error) {
+        console.error('Force Offline error:', error);
+        alert('Ajax error during reset');
+    }
+}
 
 function handleLogout() {
     window.location.href = '../Logout/logout.html';
