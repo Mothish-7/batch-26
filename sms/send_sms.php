@@ -3,9 +3,8 @@
  * Twilio SMS Gateway (Standalone)
  * Location: sms/send_sms.php
  */
-
-$sid    = "AC8f5146309702df4b43219942eb7b6dc3";   // Account SID
-$token  = "4492220cc91b12f1707edd13413c899b";   // Auth Token
+$account_sid = "YOUR_TWILIO_SID";
+$auth_token = "YOUR_TWILIO_TOKEN";
 $from   = "+12253511056";                       // Your Twilio number
 
 // Handle POST data
